@@ -662,28 +662,20 @@
     }
 
     /* ======================================================================
-       SIGNATURE EYE + KOI LOGO FOOTER (melts right into paper or obsidian!)
+       SIGNATURE EYE + KOI LOGO — tiny low-res corner stamp
        ====================================================================== */
     .colophon {
       position: relative;
       z-index: 3;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px 0 4px;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 10px 2px 0;
       margin-top: auto;
     }
 
-    .colophon-rule {
-      width: 56px;
-      height: 1px;
-      background: var(--rule);
-      margin-bottom: 12px;
-    }
-
     .colophon img {
-      width: 122px;
+      width: 56px;
       height: auto;
       display: block;
       user-select: none;
@@ -693,13 +685,12 @@
 
     html[data-style="paper"] .colophon img {
       mix-blend-mode: multiply;
-      opacity: 0.88;
-      filter: contrast(1.05);
+      opacity: 0.78;
     }
 
     html[data-style="gothic"] .colophon img {
       filter: invert(0.9) sepia(0.24) saturate(0.85) brightness(0.94);
-      opacity: 0.9;
+      opacity: 0.82;
     }
 
     /* Admin FAB */
@@ -859,10 +850,9 @@
       <div class="entry-list" id="entryList"></div>
     </section>
 
-    <!-- Signature Eye + Koi Logo Footer -->
+    <!-- Signature Eye + Koi Logo corner stamp (8.9 KB low-res WebP) -->
     <footer class="colophon">
-      <div class="colophon-rule"></div>
-      <img src="./logo.webp" alt="" width="122" height="98" loading="eager" decoding="async" />
+      <img src="./logo.webp" alt="" width="56" height="45" loading="eager" decoding="async" />
     </footer>
   </main>
 
@@ -892,6 +882,7 @@
           <label for="fCat">دسته</label>
           <select id="fCat">
             <option value="event">رویداد</option>
+            <option value="birthday">🎂 تولد (سالانه)</option>
             <option value="meeting">جلسه</option>
             <option value="occasion">مناسبت</option>
             <option value="urgent">فوری</option>
@@ -919,6 +910,7 @@
 
     const CATEGORIES = {
       event:    { fa: 'رویداد',  en: 'Event',    color: '#3b6a9e' },
+      birthday: { fa: '🎂 تولد', en: 'Birthday', color: '#b5506e' },
       meeting:  { fa: 'جلسه',    en: 'Meeting',  color: '#6d548e' },
       occasion: { fa: 'مناسبت',  en: 'Occasion', color: '#3b7a62' },
       urgent:   { fa: 'فوری',    en: 'Urgent',   color: '#9e3a31' },
@@ -1006,6 +998,8 @@
       gYear: now.getFullYear(),
       gMonth: now.getMonth() + 1,
       cache: new Map(),
+      yearly: null,
+      yearlyTs: 0,
       events: [],
       upcoming: [],
       isAdmin: false,
@@ -1068,16 +1062,47 @@
       setTimeout(() => clone.remove(), 580);
     }
 
+    async function fetchYearly(force = false) {
+      if (!force && state.yearly && Date.now() - state.yearlyTs < CACHE_TTL_MS) return state.yearly;
+      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name,is_yearly&is_yearly=eq.true`;
+      const res = await fetch(url, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      });
+      if (!res.ok) return state.yearly || [];
+      state.yearly = await res.json();
+      state.yearlyTs = Date.now();
+      return state.yearly;
+    }
+
+    function mergeYearlyIntoRange(rows, yearly, fromISO, toISO) {
+      const seen = new Set(rows.map(r => r.id));
+      const out = rows.slice();
+      const yStart = Number(fromISO.slice(0, 4));
+      const yEnd = Number(toISO.slice(0, 4));
+      for (const yv of yearly) {
+        const mmdd = String(yv.event_date).slice(5);
+        for (let y = yStart; y <= yEnd; y++) {
+          const projected = `${y}-${mmdd}`;
+          if (projected >= fromISO && projected <= toISO && !(seen.has(yv.id) && yv.event_date === projected)) {
+            out.push({ ...yv, event_date: projected });
+          }
+        }
+      }
+      return out.sort((a, b) => a.event_date.localeCompare(b.event_date) || String(a.event_time || '99').localeCompare(String(b.event_time || '99')));
+    }
+
     async function fetchEventsRange(fromISO, toISO, force = false) {
       const key = `${fromISO}:${toISO}`;
       const hit = state.cache.get(key);
       if (!force && hit && Date.now() - hit.ts < CACHE_TTL_MS) return hit.rows;
-      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name&event_date=gte.${fromISO}&event_date=lte.${toISO}&order=event_date.asc,event_time.asc.nullslast`;
-      const res = await fetch(url, {
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-      });
+      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name,is_yearly&event_date=gte.${fromISO}&event_date=lte.${toISO}&order=event_date.asc,event_time.asc.nullslast`;
+      const [res, yearly] = await Promise.all([
+        fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }),
+        fetchYearly(force),
+      ]);
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const rows = await res.json();
+      const baseRows = await res.json();
+      const rows = mergeYearlyIntoRange(baseRows, yearly, fromISO, toISO);
       state.cache.set(key, { ts: Date.now(), rows });
       return rows;
     }
@@ -1330,7 +1355,7 @@
         <div class="entry-mark" style="background:${esc(color)}"></div>
         <div class="entry-body">
           <div class="entry-top">
-            <div class="entry-title">${esc(ev.title)}</div>
+            <div class="entry-title">${ev.category === 'birthday' && !String(ev.title).includes('🎂') ? '🎂 ' : ''}${esc(ev.title)}</div>
             ${metaRight ? `<span class="entry-time">${metaRight}</span>` : ''}
           </div>
           ${ev.description ? `<div class="entry-desc">${esc(ev.description)}</div>` : ''}
@@ -1440,6 +1465,7 @@
         event_date: document.getElementById('fDate').value,
         event_time: document.getElementById('fTime').value || null,
         category: document.getElementById('fCat').value,
+        is_yearly: document.getElementById('fCat').value === 'birthday',
         description: document.getElementById('fDesc').value.trim() || null,
       };
       try {
