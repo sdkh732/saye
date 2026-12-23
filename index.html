@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Countycal | تقویم جامعه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-text: #ffffff;
+      --weekend: #ef4444;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #25334d;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --accent-text: #ffffff;
+      --weekend: #f87171;
+      --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 88px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #6366f1);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.6);
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Segmented toggle (Jalali / Gregorian) */
+    .cal-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .cal-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .cal-switch button.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* View Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .tabs button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tabs button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* Calendar Header */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cal-title-wrap {
+      text-align: center;
+      flex: 1;
+    }
+
+    .cal-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .cal-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .today-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Weekday row */
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .weekdays span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .weekdays span.wknd { color: var(--weekend); }
+
+    /* Days grid */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .day-cell {
+      position: relative;
+      aspect-ratio: 1 / 1.04;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.1s ease, border-color 0.14s ease;
+    }
+
+    .day-cell:hover { background: var(--surface-2); }
+    .day-cell:active { transform: scale(0.95); }
+
+    .day-cell.empty {
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .day-cell .num {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .day-cell.wknd .num { color: var(--weekend); }
+
+    .day-cell.today {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .day-cell.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.7);
+    }
+
+    .day-cell.selected .num { color: #fff; }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      min-height: 6px;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .day-cell.selected .dot {
+      background: rgba(255, 255, 255, 0.92) !important;
+    }
+
+    /* Filter chips */
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 6px;
+      scrollbar-width: none;
+      margin-bottom: 6px;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip .c-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Search */
+    .search-box {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    /* Day panel header */
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .panel-date {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .panel-alt {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .count-badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Event items */
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .event-card {
+      position: relative;
+      display: flex;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      overflow: hidden;
+    }
+
+    .event-bar {
+      width: 4px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .event-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .cat-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .time-tag {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .event-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .event-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .event-foot {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .del-btn {
+      border: 0;
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .empty-state .emoji {
+      font-size: 26px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Loading skeleton */
+    .status-line {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    /* Admin Floating Action Button */
+    .fab {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      inset-inline-end: 18px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 24px -8px rgba(37, 99, 235, 0.7);
+      cursor: pointer;
+      z-index: 30;
+    }
+
+    .fab.show { display: inline-flex; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #0f172a;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      transition: transform 0.22s ease;
+      z-index: 99;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">C</div>
+        <div class="brand-text">
+          <h1 id="appTitle">تقویم Countycal</h1>
+          <p id="appSubtitle">رویدادهای مشترک جامعه</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="cal-switch" role="tablist" aria-label="Calendar mode">
+          <button id="btnJalali" class="active" type="button">شمسی</button>
+          <button id="btnGreg" type="button">میلادی</button>
+        </div>
+        <button id="btnTheme" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <!-- View tabs -->
+    <div class="tabs">
+      <button id="tabCal" class="active" type="button">تقویم ماهانه</button>
+      <button id="tabAgenda" type="button">رویدادهای پیش‌رو</button>
+    </div>
+
+    <!-- Category filters -->
+    <div class="filters" id="filterBar"></div>
+
+    <!-- Calendar View -->
+    <section id="viewCal">
+      <div class="card">
+        <div class="cal-head">
+          <button id="btnPrev" class="icon-btn" type="button" aria-label="Previous month">‹</button>
+          <div class="cal-title-wrap">
+            <div class="cal-title" id="calTitle">—</div>
+            <div class="cal-sub" id="calSub">—</div>
+          </div>
+          <button id="btnToday" class="today-chip" type="button">امروز</button>
+          <button id="btnNext" class="icon-btn" type="button" aria-label="Next month">›</button>
+        </div>
+        <div class="weekdays" id="weekdays"></div>
+        <div class="days-grid" id="daysGrid"></div>
+        <div class="status-line hidden" id="loadingLine">در حال دریافت رویدادها...</div>
+      </div>
+
+      <!-- Selected Day Panel -->
+      <div class="card">
+        <div class="panel-head">
+          <div>
+            <div class="panel-date" id="selDateMain">—</div>
+            <div class="panel-alt" id="selDateAlt">—</div>
+          </div>
+          <span class="count-badge" id="selCount">۰ رویداد</span>
+        </div>
+        <div class="event-list" id="dayEvents"></div>
+      </div>
+    </section>
+
+    <!-- Upcoming / Agenda View -->
+    <section id="viewAgenda" class="hidden">
+      <input id="searchInput" class="search-box" type="search" placeholder="جستجو در عنوان یا توضیحات..." />
+      <div class="card">
+        <div class="event-list" id="agendaList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Admin FAB -->
+  <button id="fabAdd" class="fab" type="button">+ افزودن رویداد</button>
+
+  <!-- Admin Event Modal -->
+  <div id="eventModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modalTitle">افزودن رویداد جدید</h2>
+      <form id="eventForm">
+        <div class="field">
+          <label for="fTitle">عنوان رویداد *</label>
+          <input id="fTitle" type="text" required maxlength="140" placeholder="مثلاً: جلسه ماهانه جامعه" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fDate">تاریخ (میلادی ISO) *</label>
+            <input id="fDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="fTime">ساعت (اختیاری)</label>
+            <input id="fTime" type="time" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fCat">دسته‌بندی</label>
+          <select id="fCat">
+            <option value="event">رویداد (آبی)</option>
+            <option value="meeting">جلسه (بنفش)</option>
+            <option value="occasion">مناسبت (سبز)</option>
+            <option value="urgent">فوری (قرمز)</option>
+            <option value="notice">اطلاعیه (نارنجی)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fDesc">توضیحات (اختیاری)</label>
+          <textarea id="fDesc" maxlength="1000" placeholder="جزئیات، لینک یا مکان برگزاری..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="btnCancelModal" type="button">انصراف</button>
+          <button class="btn-primary" id="btnSaveEvent" type="submit">ثبت رویداد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIG — Public read-only anon key (RLS enforced: SELECT only on events)
+    // =========================================================================
+    const SUPABASE_URL = 'https://cmlgyazujdubucbidpqb.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNtbGd5YXp1amR1YnVjYmlkcHFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzUyMzUsImV4cCI6MjExMzYxMTIzNX0.ULALa4HOlDjq2XKI1pyCPk-vzOl6-lFJoSJ5NK-G09A';
+    const EVENTS_API_URL = `${SUPABASE_URL}/functions/v1/events-api`;
+
+    const CATEGORIES = {
+      event:    { fa: 'رویداد',  en: 'Event',    color: '#3b82f6' },
+      meeting:  { fa: 'جلسه',    en: 'Meeting',  color: '#8b5cf6' },
+      occasion: { fa: 'مناسبت',  en: 'Occasion', color: '#10b981' },
+      urgent:   { fa: 'فوری',    en: 'Urgent',   color: '#ef4444' },
+      notice:   { fa: 'اطلاعیه', en: 'Notice',   color: '#f59e0b' },
+    };
+
+    const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    const G_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const J_WEEKDAYS = ['ش','ی','د','س','چ','پ','ج'];
+    const G_WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    // =========================================================================
+    // JALAALI <-> GREGORIAN CONVERSION (exact integer math, 0 dependencies)
+    // =========================================================================
+    function div(a, b) { return ~~(a / b); }
+    function mod(a, b) { return a - ~~(a / b) * b; }
+
+    function jalCal(jy) {
+      const breaks = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+      const gy = jy + 621;
+      let leapJ = -14, jp = breaks[0], jm, jump, leap, n, i;
+      for (i = 1; i < breaks.length; i++) {
+        jm = breaks[i];
+        jump = jm - jp;
+        if (jy < jm) break;
+        leapJ += div(jump, 33) * 8 + div(mod(jump, 33), 4);
+        jp = jm;
+      }
+      n = jy - jp;
+      leapJ += div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+      if (mod(jump, 33) === 4 && jump - n === 4) leapJ++;
+      const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+      const march = 20 + leapJ - leapG;
+      if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+      leap = mod(mod(n + 1, 33) - 1, 4);
+      if (leap === -1) leap = 4;
+      return { leap, gy, march };
+    }
+
+    function g2d(gy, gm, gd) {
+      let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4)
+        + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+      d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+      return d;
+    }
+
+    function d2g(jdn) {
+      let j = 4 * jdn + 139361631;
+      j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+      const i = div(mod(j, 1461), 4) * 5 + 308;
+      const gd = div(mod(i, 153), 5) + 1;
+      const gm = mod(div(i, 153), 12) + 1;
+      const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+      return { gy, gm, gd };
+    }
+
+    function j2d(jy, jm, jd) {
+      const r = jalCal(jy);
+      return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+    }
+
+    function d2j(jdn) {
+      const gy = d2g(jdn).gy;
+      let jy = gy - 621;
+      const r = jalCal(jy);
+      const jdn1f = g2d(gy, 3, r.march);
+      let k = jdn - jdn1f, jm, jd;
+      if (k >= 0) {
+        if (k <= 185) { jm = 1 + div(k, 31); jd = mod(k, 31) + 1; return { jy, jm, jd }; }
+        k -= 186;
+      } else {
+        jy -= 1;
+        k += 179;
+        if (r.leap === 1) k += 1;
+      }
+      jm = 7 + div(k, 30);
+      jd = mod(k, 30) + 1;
+      return { jy, jm, jd };
+    }
+
+    function toJalali(gy, gm, gd) { return d2j(g2d(gy, gm, gd)); }
+    function toGregorian(jy, jm, jd) { return d2g(j2d(jy, jm, jd)); }
+    function isLeapJ(jy) { return jalCal(jy).leap === 0; }
+    function jMonthLen(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isLeapJ(jy) ? 30 : 29;
+    }
+    function gMonthLen(gy, gm) { return new Date(gy, gm, 0).getDate(); }
+
+    const toISO = (gy, gm, gd) => `${gy}-${String(gm).padStart(2,'0')}-${String(gd).padStart(2,'0')}`;
+    const parseISO = (iso) => {
+      const [gy, gm, gd] = iso.split('-').map(Number);
+      return { gy, gm, gd };
+    };
+    const faNum = (v) => String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    const fmtNum = (v) => state.mode === 'jalali' ? faNum(v) : String(v);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const now = new Date();
+    const todayISO = toISO(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const todayJ = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (_) {}
+    }
+
+    const state = {
+      mode: localStorage.getItem('cc_mode') || 'jalali',
+      theme: localStorage.getItem('cc_theme') || (tg?.colorScheme === 'dark' ? 'dark' : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')),
+      view: 'cal',
+      filter: 'all',
+      search: '',
+      selectedISO: todayISO,
+      jYear: todayJ.jy,
+      jMonth: todayJ.jm,
+      gYear: now.getFullYear(),
+      gMonth: now.getMonth() + 1,
+      cache: new Map(), // rangeKey -> { ts, rows }
+      events: [],       // currently loaded range events
+      upcoming: [],
+      isAdmin: false,
+    };
+
+    const CACHE_TTL_MS = 60_000;
+
+    // =========================================================================
+    // THEME & UI HELPERS
+    // =========================================================================
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('btnTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = state.theme === 'dark' ? '#0b1120' : '#f4f6fb';
+    }
+
+    function applyLocale() {
+      const isJ = state.mode === 'jalali';
+      document.documentElement.dir = isJ ? 'rtl' : 'ltr';
+      document.documentElement.lang = isJ ? 'fa' : 'en';
+      document.getElementById('btnJalali').classList.toggle('active', isJ);
+      document.getElementById('btnGreg').classList.toggle('active', !isJ);
+      document.getElementById('appTitle').textContent = isJ ? 'تقویم Countycal' : 'Countycal Calendar';
+      document.getElementById('appSubtitle').textContent = isJ ? 'رویدادهای مشترک جامعه' : 'Shared community events';
+      document.getElementById('tabCal').textContent = isJ ? 'تقویم ماهانه' : 'Calendar';
+      document.getElementById('tabAgenda').textContent = isJ ? 'رویدادهای پیش‌رو' : 'Upcoming';
+      document.getElementById('btnToday').textContent = isJ ? 'امروز' : 'Today';
+      document.getElementById('searchInput').placeholder = isJ ? 'جستجو در عنوان یا توضیحات...' : 'Search title or description...';
+      document.getElementById('fabAdd').textContent = isJ ? '+ افزودن رویداد' : '+ Add Event';
+      // Flip arrow glyphs naturally for RTL vs LTR
+      document.getElementById('btnPrev').textContent = isJ ? '›' : '‹';
+      document.getElementById('btnNext').textContent = isJ ? '‹' : '›';
+    }
+
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // =========================================================================
+    // DATA FETCHING (Cached public Supabase REST API)
+    // =========================================================================
+    async function fetchEventsRange(fromISO, toISO, force = false) {
+      const key = `${fromISO}:${toISO}`;
+      const hit = state.cache.get(key);
+      if (!force && hit && Date.now() - hit.ts < CACHE_TTL_MS) {
+        return hit.rows;
+      }
+      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name&event_date=gte.${fromISO}&event_date=lte.${toISO}&order=event_date.asc,event_time.asc.nullslast`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      state.cache.set(key, { ts: Date.now(), rows });
+      return rows;
+    }
+
+    function activeMonthBounds() {
+      if (state.mode === 'jalali') {
+        const len = jMonthLen(state.jYear, state.jMonth);
+        const s = toGregorian(state.jYear, state.jMonth, 1);
+        const e = toGregorian(state.jYear, state.jMonth, len);
+        return { from: toISO(s.gy, s.gm, s.gd), to: toISO(e.gy, e.gm, e.gd), len };
+      } else {
+        const len = gMonthLen(state.gYear, state.gMonth);
+        return { from: toISO(state.gYear, state.gMonth, 1), to: toISO(state.gYear, state.gMonth, len), len };
+      }
+    }
+
+    async function loadMonth(force = false) {
+      const loading = document.getElementById('loadingLine');
+      loading.classList.remove('hidden');
+      try {
+        const { from, to } = activeMonthBounds();
+        state.events = await fetchEventsRange(from, to, force);
+        renderCalendar();
+        renderDayEvents();
+      } catch (err) {
+        toast(state.mode === 'jalali' ? 'خطا در دریافت رویدادها' : 'Failed to load events');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    async function loadUpcoming(force = false) {
+      const list = document.getElementById('agendaList');
+      list.innerHTML = `<div class="status-line">${state.mode === 'jalali' ? 'در حال بارگذاری...' : 'Loading...'}</div>`;
+      try {
+        const dEnd = new Date(now.getTime() + 180 * 86400_000);
+        const to = toISO(dEnd.getFullYear(), dEnd.getMonth() + 1, dEnd.getDate());
+        state.upcoming = await fetchEventsRange(todayISO, to, force);
+        renderAgenda();
+      } catch (_) {
+        list.innerHTML = `<div class="empty-state">${state.mode === 'jalali' ? 'خطا در بارگذاری' : 'Load error'}</div>`;
+      }
+    }
+
+    // Check if current Telegram WebApp user is an admin
+    async function checkAdmin() {
+      if (!tg || !tg.initData) return;
+      try {
+        const res = await fetch(`${EVENTS_API_URL}?action=me`, {
+          headers: { 'X-Telegram-Init-Data': tg.initData },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.isAdmin) {
+          state.isAdmin = true;
+          document.getElementById('fabAdd').classList.add('show');
+          renderDayEvents();
+          if (state.view === 'agenda') renderAgenda();
+        }
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function renderFilters() {
+      const bar = document.getElementById('filterBar');
+      const isJ = state.mode === 'jalali';
+      const allLabel = isJ ? 'همه' : 'All';
+      let html = `<button type="button" class="chip ${state.filter === 'all' ? 'active' : ''}" data-cat="all">${allLabel}</button>`;
+      for (const [k, v] of Object.entries(CATEGORIES)) {
+        html += `<button type="button" class="chip ${state.filter === k ? 'active' : ''}" data-cat="${k}">
+          <span class="c-dot" style="background:${v.color}"></span>${isJ ? v.fa : v.en}
+        </button>`;
+      }
+      bar.innerHTML = html;
+      bar.querySelectorAll('.chip').forEach(btn => {
+        btn.onclick = () => {
+          state.filter = btn.dataset.cat;
+          renderFilters();
+          renderCalendar();
+          renderDayEvents();
+          if (state.view === 'agenda') renderAgenda();
+        };
+      });
+    }
+
+    function filterEvents(rows) {
+      return rows.filter(ev => {
+        if (state.filter !== 'all' && ev.category !== state.filter) return false;
+        if (state.view === 'agenda' && state.search.trim()) {
+          const q = state.search.trim().toLowerCase();
+          return (ev.title || '').toLowerCase().includes(q) || (ev.description || '').toLowerCase().includes(q);
+        }
+        return true;
+      });
+    }
+
+    function renderCalendar() {
+      const isJ = state.mode === 'jalali';
+      const titleEl = document.getElementById('calTitle');
+      const subEl = document.getElementById('calSub');
+      const wdEl = document.getElementById('weekdays');
+      const grid = document.getElementById('daysGrid');
+
+      // Group filtered events by ISO date
+      const byDate = new Map();
+      for (const ev of filterEvents(state.events)) {
+        if (!byDate.has(ev.event_date)) byDate.set(ev.event_date, []);
+        byDate.get(ev.event_date).push(ev);
+      }
+
+      if (isJ) {
+        titleEl.textContent = `${J_MONTHS[state.jMonth - 1]} ${faNum(state.jYear)}`;
+        const len = jMonthLen(state.jYear, state.jMonth);
+        const gs = toGregorian(state.jYear, state.jMonth, 1);
+        const ge = toGregorian(state.jYear, state.jMonth, len);
+        subEl.textContent = gs.gm === ge.gm
+          ? `${G_MONTHS[gs.gm - 1]} ${gs.gy}`
+          : `${G_MONTHS[gs.gm - 1]} / ${G_MONTHS[ge.gm - 1]} ${ge.gy}`;
+
+        wdEl.innerHTML = J_WEEKDAYS.map((d, i) => `<span class="${i === 6 ? 'wknd' : ''}">${d}</span>`).join('');
+        // JS getDay(): 0=Sun..6=Sat -> Persian offset: Sat=0, Sun=1..Fri=6
+        const firstDay = (new Date(gs.gy, gs.gm - 1, gs.gd).getDay() + 1) % 7;
+
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) cells += `<div class="day-cell empty"></div>`;
+        for (let d = 1; d <= len; d++) {
+          const g = toGregorian(state.jYear, state.jMonth, d);
+          const iso = toISO(g.gy, g.gm, g.gd);
+          const isToday = iso === todayISO;
+          const isSel = iso === state.selectedISO;
+          const isWknd = (firstDay + d - 1) % 7 === 6;
+          const evs = byDate.get(iso) || [];
+          const dots = evs.slice(0, 4).map(e => `<span class="dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#3b82f6'}"></span>`).join('');
+          cells += `<button type="button" class="day-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
+            <span class="num">${faNum(d)}</span>
+            <span class="dots">${dots}</span>
+          </button>`;
+        }
+        grid.innerHTML = cells;
+      } else {
+        titleEl.textContent = `${G_MONTHS[state.gMonth - 1]} ${state.gYear}`;
+        const len = gMonthLen(state.gYear, state.gMonth);
+        const js = toJalali(state.gYear, state.gMonth, 1);
+        const je = toJalali(state.gYear, state.gMonth, len);
+        subEl.textContent = js.jm === je.jm
+          ? `${J_MONTHS[js.jm - 1]} ${js.jy}`
+          : `${J_MONTHS[js.jm - 1]} / ${J_MONTHS[je.jm - 1]} ${je.jy}`;
+
+        wdEl.innerHTML = G_WEEKDAYS.map((d, i) => `<span class="${i === 0 || i === 6 ? 'wknd' : ''}">${d}</span>`).join('');
+        const firstDay = new Date(state.gYear, state.gMonth - 1, 1).getDay();
+
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) cells += `<div class="day-cell empty"></div>`;
+        for (let d = 1; d <= len; d++) {
+          const iso = toISO(state.gYear, state.gMonth, d);
+          const isToday = iso === todayISO;
+          const isSel = iso === state.selectedISO;
+          const dow = (firstDay + d - 1) % 7;
+          const isWknd = dow === 0 || dow === 6;
+          const evs = byDate.get(iso) || [];
+          const dots = evs.slice(0, 4).map(e => `<span class="dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#3b82f6'}"></span>`).join('');
+          cells += `<button type="button" class="day-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
+            <span class="num">${d}</span>
+            <span class="dots">${dots}</span>
+          </button>`;
+        }
+        grid.innerHTML = cells;
+      }
+
+      grid.querySelectorAll('.day-cell[data-iso]').forEach(btn => {
+        btn.onclick = () => {
+          state.selectedISO = btn.dataset.iso;
+          renderCalendar();
+          renderDayEvents();
+        };
+      });
+    }
+
+    function formatDatePair(iso) {
+      const { gy, gm, gd } = parseISO(iso);
+      const j = toJalali(gy, gm, gd);
+      const jStr = `${faNum(j.jd)} ${J_MONTHS[j.jm - 1]} ${faNum(j.jy)}`;
+      const gStr = `${gd} ${G_MONTHS[gm - 1]} ${gy}`;
+      return state.mode === 'jalali' ? { main: jStr, alt: gStr } : { main: gStr, alt: jStr };
+    }
+
+    function renderEventCard(ev, showDate = false) {
+      const isJ = state.mode === 'jalali';
+      const cat = CATEGORIES[ev.category] || CATEGORIES.event;
+      const color = ev.color || cat.color;
+      const timeStr = ev.event_time ? (isJ ? faNum(ev.event_time.slice(0, 5)) : ev.event_time.slice(0, 5)) : '';
+      const dateTag = showDate ? `<span class="time-tag">📅 ${formatDatePair(ev.event_date).main}</span>` : '';
+      const delBtn = state.isAdmin
+        ? `<button type="button" class="del-btn" data-del="${ev.id}">${isJ ? 'حذف' : 'Delete'}</button>`
+        : '';
+      return `<article class="event-card">
+        <div class="event-bar" style="background:${esc(color)}"></div>
+        <div class="event-body">
+          <div class="event-meta">
+            <span class="cat-tag" style="background:${esc(color)}">${isJ ? cat.fa : cat.en}</span>
+            ${dateTag}
+            ${timeStr ? `<span class="time-tag">🕒 ${timeStr}</span>` : ''}
+          </div>
+          <div class="event-title">${esc(ev.title)}</div>
+          ${ev.description ? `<div class="event-desc">${esc(ev.description)}</div>` : ''}
+          <div class="event-foot">
+            <span>${ev.created_by_name ? (isJ ? `ثبت: ${esc(ev.created_by_name)}` : `By ${esc(ev.created_by_name)}`) : ''}</span>
+            ${delBtn}
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function bindDeleteButtons(container) {
+      container.querySelectorAll('.del-btn').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.del;
+          const ok = confirm(state.mode === 'jalali' ? 'این رویداد حذف شود؟' : 'Delete this event?');
+          if (!ok) return;
+          try {
+            const res = await fetch(`${EVENTS_API_URL}?id=${encodeURIComponent(id)}`, {
+              method: 'DELETE',
+              headers: { 'X-Telegram-Init-Data': tg.initData },
+            });
+            if (!res.ok) throw new Error('Delete failed');
+            state.cache.clear();
+            toast(state.mode === 'jalali' ? 'رویداد حذف شد' : 'Event deleted');
+            await loadMonth(true);
+            if (state.view === 'agenda') await loadUpcoming(true);
+          } catch (_) {
+            toast(state.mode === 'jalali' ? 'خطا در حذف رویداد' : 'Failed to delete');
+          }
+        };
+      });
+    }
+
+    function renderDayEvents() {
+      const pair = formatDatePair(state.selectedISO);
+      document.getElementById('selDateMain').textContent = pair.main;
+      document.getElementById('selDateAlt').textContent = pair.alt;
+
+      const list = filterEvents(state.events).filter(ev => ev.event_date === state.selectedISO);
+      document.getElementById('selCount').textContent = state.mode === 'jalali'
+        ? `${faNum(list.length)} رویداد`
+        : `${list.length} event${list.length === 1 ? '' : 's'}`;
+
+      const el = document.getElementById('dayEvents');
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">
+          <span class="emoji">🗓</span>
+          ${state.mode === 'jalali' ? 'رویدادی برای این تاریخ ثبت نشده است.' : 'No events scheduled for this date.'}
+        </div>`;
+        return;
+      }
+      el.innerHTML = list.map(ev => renderEventCard(ev, false)).join('');
+      bindDeleteButtons(el);
+    }
+
+    function renderAgenda() {
+      const list = filterEvents(state.upcoming);
+      const el = document.getElementById('agendaList');
+      if (!list.length) {
+        el.innerHTML = `<div class="empty-state">
+          <span class="emoji">✨</span>
+          ${state.mode === 'jalali' ? 'رویداد پیش‌رویی یافت نشد.' : 'No upcoming events found.'}
+        </div>`;
+        return;
+      }
+      el.innerHTML = list.map(ev => renderEventCard(ev, true)).join('');
+      bindDeleteButtons(el);
+    }
+
+    // =========================================================================
+    // NAVIGATION & EVENTS
+    // =========================================================================
+    function stepMonth(delta) {
+      if (state.mode === 'jalali') {
+        state.jMonth += delta;
+        if (state.jMonth > 12) { state.jMonth = 1; state.jYear++; }
+        if (state.jMonth < 1) { state.jMonth = 12; state.jYear--; }
+      } else {
+        state.gMonth += delta;
+        if (state.gMonth > 12) { state.gMonth = 1; state.gYear++; }
+        if (state.gMonth < 1) { state.gMonth = 12; state.gYear--; }
+      }
+      loadMonth();
+    }
+
+    function goToday() {
+      state.selectedISO = todayISO;
+      state.jYear = todayJ.jy;
+      state.jMonth = todayJ.jm;
+      state.gYear = now.getFullYear();
+      state.gMonth = now.getMonth() + 1;
+      loadMonth();
+    }
+
+    function setMode(mode) {
+      if (state.mode === mode) return;
+      state.mode = mode;
+      localStorage.setItem('cc_mode', mode);
+      const { gy, gm, gd } = parseISO(state.selectedISO);
+      const j = toJalali(gy, gm, gd);
+      state.jYear = j.jy; state.jMonth = j.jm;
+      state.gYear = gy; state.gMonth = gm;
+      applyLocale();
+      renderFilters();
+      loadMonth();
+      if (state.view === 'agenda') renderAgenda();
+    }
+
+    document.getElementById('btnJalali').onclick = () => setMode('jalali');
+    document.getElementById('btnGreg').onclick = () => setMode('gregorian');
+    document.getElementById('btnPrev').onclick = () => stepMonth(-1);
+    document.getElementById('btnNext').onclick = () => stepMonth(1);
+    document.getElementById('btnToday').onclick = goToday;
+
+    document.getElementById('btnTheme').onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('cc_theme', state.theme);
+      applyTheme();
+    };
+
+    document.getElementById('tabCal').onclick = () => {
+      state.view = 'cal';
+      document.getElementById('tabCal').classList.add('active');
+      document.getElementById('tabAgenda').classList.remove('active');
+      document.getElementById('viewCal').classList.remove('hidden');
+      document.getElementById('viewAgenda').classList.add('hidden');
+      renderCalendar();
+      renderDayEvents();
+    };
+
+    document.getElementById('tabAgenda').onclick = () => {
+      state.view = 'agenda';
+      document.getElementById('tabAgenda').classList.add('active');
+      document.getElementById('tabCal').classList.remove('active');
+      document.getElementById('viewAgenda').classList.remove('hidden');
+      document.getElementById('viewCal').classList.add('hidden');
+      loadUpcoming();
+    };
+
+    document.getElementById('searchInput').oninput = (e) => {
+      state.search = e.target.value;
+      renderAgenda();
+    };
+
+    // Swipe navigation on calendar grid
+    let touchX = null;
+    const gridEl = document.getElementById('daysGrid');
+    gridEl.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+    gridEl.addEventListener('touchend', e => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 55) {
+        const isJ = state.mode === 'jalali';
+        stepMonth((dx > 0) ? (isJ ? 1 : -1) : (isJ ? -1 : 1));
+      }
+    }, { passive: true });
+
+    // Admin Modal
+    const modal = document.getElementById('eventModal');
+    document.getElementById('fabAdd').onclick = () => {
+      document.getElementById('fDate').value = state.selectedISO;
+      document.getElementById('modalTitle').textContent = state.mode === 'jalali' ? 'افزودن رویداد جدید' : 'Add New Event';
+      modal.classList.add('open');
+    };
+    document.getElementById('btnCancelModal').onclick = () => modal.classList.remove('open');
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+    document.getElementById('eventForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('btnSaveEvent');
+      saveBtn.disabled = true;
+      const payload = {
+        title: document.getElementById('fTitle').value.trim(),
+        event_date: document.getElementById('fDate').value,
+        event_time: document.getElementById('fTime').value || null,
+        category: document.getElementById('fCat').value,
+        description: document.getElementById('fDesc').value.trim() || null,
+      };
+      try {
+        const res = await fetch(EVENTS_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Telegram-Init-Data': tg.initData,
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('Save failed');
+        state.cache.clear();
+        state.selectedISO = payload.event_date;
+        const { gy, gm } = parseISO(payload.event_date);
+        const j = toJalali(gy, gm, parseISO(payload.event_date).gd);
+        state.gYear = gy; state.gMonth = gm;
+        state.jYear = j.jy; state.jMonth = j.jm;
+        document.getElementById('eventForm').reset();
+        modal.classList.remove('open');
+        toast(state.mode === 'jalali' ? 'رویداد ثبت شد ✅' : 'Event created ✅');
+        await loadMonth(true);
+        if (state.view === 'agenda') await loadUpcoming(true);
+      } catch (_) {
+        toast(state.mode === 'jalali' ? 'خطا در ثبت رویداد' : 'Failed to save event');
+      } finally {
+        saveBtn.disabled = false;
+      }
+    };
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    applyTheme();
+    applyLocale();
+    renderFilters();
+    loadMonth();
+    checkAdmin();
+  </script>
+</body>
+</html>
