@@ -1,0 +1,8 @@
+tokens.txt
+.env
+.env.*
+.anon_key_tmp
+*.local
+node_modules/
+.DS_Store
+Thumbs.db
