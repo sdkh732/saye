@@ -377,11 +377,7 @@
       user-select: none;
     }
 
-    /* Subtle starry glow on days with events */
-    .day-tile.has-event {
-      border-color: #d4b968;
-      box-shadow: 0 0 0 1px rgba(212, 185, 104, 0.35), inset 0 0 8px rgba(235, 206, 118, 0.16);
-    }
+    /* Yellow border removed on event days (stars mark them cleanly) */
     html[lang="en"] .tile-num { font-family: var(--font-en); font-size: 12px; }
     .day-tile.wknd .tile-num { color: var(--rose); }
 
@@ -1165,6 +1161,13 @@
           </select>
         </div>
         <div class="field">
+          <label for="fVis">نوع نمایش رویداد</label>
+          <select id="fVis">
+            <option value="public">🌐 عمومی (برای همه — نیازمند تایید ادمین)</option>
+            <option value="private">🔒 شخصی (فقط روی گوشی شما، نمایش داده نمی‌شود)</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="fLink">لینک پیام مرتبط در کانال/گروه (اختیاری)</label>
           <input id="fLink" type="url" dir="ltr" placeholder="https://t.me/channel/123" />
         </div>
@@ -1320,6 +1323,7 @@
       events: [],
       yearEvents: [],
       upcoming: [],
+      privateEvents: loadMap('cc_private_events_arr').length ? loadMap('cc_private_events_arr') : (JSON.parse(localStorage.getItem('cc_private_events') || '[]')),
       sketches: {},       // SHARED from Supabase day_sketches
       moodCounts: {},     // SHARED from Supabase day_moods: iso -> { happy, calm, inspired, tired }
       myMoodVotes: loadMap('ld_my_moods'),
@@ -1536,20 +1540,43 @@
       return out.sort((a, b) => a.event_date.localeCompare(b.event_date) || String(a.event_time || '99').localeCompare(String(b.event_time || '99')));
     }
 
+    function getPrivateEventsForRange(fromISO, toISO) {
+      const out = [];
+      const yStart = Number(fromISO.slice(0, 4)), yEnd = Number(toISO.slice(0, 4));
+      for (const pe of state.privateEvents) {
+        if (pe.is_yearly) {
+          const mmdd = String(pe.event_date).slice(5);
+          for (let y = yStart; y <= yEnd; y++) {
+            const p = `${y}-${mmdd}`;
+            if (p >= fromISO && p <= toISO) out.push({ ...pe, event_date: p });
+          }
+        } else if (pe.event_date >= fromISO && pe.event_date <= toISO) {
+          out.push(pe);
+        }
+      }
+      return out;
+    }
+
     async function fetchRange(fromISO, toISO, force = false) {
       const key = `${fromISO}:${toISO}`;
       const hit = state.cache.get(key);
-      if (!force && hit && Date.now() - hit.ts < CACHE_TTL) return hit.rows;
-      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name,is_yearly,source_link&status=eq.approved&event_date=gte.${fromISO}&event_date=lte.${toISO}&order=event_date.asc,event_time.asc.nullslast`;
-      const [res, yearly] = await Promise.all([
-        fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }),
-        fetchYearly(force),
-      ]);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const base = await res.json();
-      const rows = mergeYearly(base, yearly, fromISO, toISO);
-      state.cache.set(key, { ts: Date.now(), rows });
-      return rows;
+      let rows;
+      if (!force && hit && Date.now() - hit.ts < CACHE_TTL) {
+        rows = hit.rows;
+      } else {
+        const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name,is_yearly,source_link&status=eq.approved&event_date=gte.${fromISO}&event_date=lte.${toISO}&order=event_date.asc,event_time.asc.nullslast`;
+        const [res, yearly] = await Promise.all([
+          fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }),
+          fetchYearly(force),
+        ]);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const base = await res.json();
+        rows = mergeYearly(base, yearly, fromISO, toISO);
+        state.cache.set(key, { ts: Date.now(), rows });
+      }
+      const priv = getPrivateEventsForRange(fromISO, toISO);
+      if (!priv.length) return rows;
+      return [...rows, ...priv].sort((a, b) => a.event_date.localeCompare(b.event_date) || String(a.event_time || '99').localeCompare(String(b.event_time || '99')));
     }
 
     function monthBounds() {
@@ -1754,7 +1781,6 @@
     document.getElementById('pillOverview').onclick = () => switchView('year');
     document.getElementById('pillSearch').onclick = () => switchView('community');
     document.getElementById('pillAdd').onclick = () => {
-      if (!requireLogin()) return;
       document.getElementById('fDate').value = state.selectedISO;
       document.getElementById('eventModal').classList.add('open');
     };
@@ -1815,12 +1841,11 @@
         const starsHtml = hasEv ? `<span class="tile-stars" aria-label="event">${'✦'.repeat(starCount)}</span>` : '';
         const sketch = state.sketches[iso];
         const dots = evs.slice(0, 3).map(e => `<span class="t-dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#5a8bbd'}"></span>`).join('');
-        const bdayBadge = hasBday ? `<span class="tile-bday" aria-label="birthday">🎂</span>` : '';
-        html += `<button type="button" class="day-tile ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''} ${hasEv ? 'has-event' : ''}" data-iso="${iso}">
+        html += `<button type="button" class="day-tile ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
           ${sketch ? `<img class="tile-sketch" src="${sketch}" alt="" />` : ''}
           <span class="tile-num-row"><span class="tile-num">${makeLabel(d)}</span>${starsHtml}</span>
           <span class="tile-center"></span>
-          <span class="tile-footer-row">${bdayBadge}<span class="tile-dots">${dots}</span></span>
+          <span class="tile-footer-row"><span class="tile-dots">${dots}</span></span>
         </button>`;
       }
       const rem = (firstDay + len) % 7;
@@ -1877,13 +1902,24 @@
         list.innerHTML = evs.map(ev => {
           const c = ev.color || CATEGORIES[ev.category]?.color || '#5a8bbd';
           const lnk = ev.source_link ? ` · <a href="${esc(ev.source_link)}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700;text-decoration:underline;">🔗 پیام مرتبط</a>` : '';
+          const privTag = ev.is_private ? '🔒 ' : '';
+          const delPriv = ev.is_private ? ` · <button type="button" class="del-link" data-del-priv="${esc(ev.id)}">حذف</button>` : '';
           return `<div class="d-ev" style="border-inline-start-color:${esc(c)}">
             <div>
-              <div class="d-ev-title">${ev.category === 'birthday' ? '🎂 ' : ''}${esc(ev.title)}</div>
-              <div class="d-ev-meta">${ev.event_time ? ev.event_time.slice(0, 5) + ' · ' : ''}${esc(ev.description || CATEGORIES[ev.category]?.fa || '')}${lnk}</div>
+              <div class="d-ev-title">${privTag}${esc(ev.title)}</div>
+              <div class="d-ev-meta">${ev.event_time ? ev.event_time.slice(0, 5) + ' · ' : ''}${esc(ev.description || (ev.is_private ? 'شخصی (فقط برای شما)' : CATEGORIES[ev.category]?.fa || ''))}${lnk}${delPriv}</div>
             </div>
           </div>`;
         }).join('');
+        list.querySelectorAll('[data-del-priv]').forEach(btn => {
+          btn.onclick = () => {
+            if (!confirm('این رویداد شخصی حذف شود؟')) return;
+            state.privateEvents = state.privateEvents.filter(x => String(x.id) !== btn.dataset.delPriv);
+            localStorage.setItem('cc_private_events', JSON.stringify(state.privateEvents));
+            loadMonth(true);
+            toast('رویداد شخصی حذف شد');
+          };
+        });
       }
 
       // Collective Mood Stitch (live shared counts from Supabase!)
@@ -2169,16 +2205,28 @@
         const c = ev.color || CATEGORIES[ev.category]?.color || '#d6be8a';
         return `<article class="comm-card" style="border-inline-start-color:${esc(c)}">
           <div class="comm-top">
-            <div class="comm-title">${ev.category === 'birthday' ? '🎂 ' : ''}${esc(ev.title)}</div>
+            <div class="comm-title">${ev.is_private ? '🔒 ' : ''}${esc(ev.title)}</div>
             <div class="comm-date">${formatDateLabel(ev.event_date)}</div>
           </div>
           ${ev.description ? `<div class="comm-desc">${esc(ev.description)}</div>` : ''}
           <div class="comm-foot">
-            <span>${ev.event_time ? ev.event_time.slice(0, 5) + ' · ' : ''}${esc(ev.created_by_name || '')}${ev.source_link ? ` · <a href="${esc(ev.source_link)}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;">🔗 پیام مرتبط</a>` : ''}</span>
-            ${state.isAdmin ? `<button type="button" class="del-link" data-del="${ev.id}">${isJ ? 'حذف' : 'Delete'}</button>` : ''}
+            <span>${ev.event_time ? ev.event_time.slice(0, 5) + ' · ' : ''}${ev.is_private ? 'شخصی' : esc(ev.created_by_name || '')}${ev.source_link ? ` · <a href="${esc(ev.source_link)}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;">🔗 پیام مرتبط</a>` : ''}</span>
+            ${ev.is_private
+              ? `<button type="button" class="del-link" data-del-priv="${esc(ev.id)}">${isJ ? 'حذف' : 'Delete'}</button>`
+              : (state.isAdmin ? `<button type="button" class="del-link" data-del="${ev.id}">${isJ ? 'حذف' : 'Delete'}</button>` : '')}
           </div>
         </article>`;
       }).join('');
+      list.querySelectorAll('[data-del-priv]').forEach(b => {
+        b.onclick = () => {
+          if (!confirm(isJ ? 'این رویداد شخصی حذف شود؟' : 'Delete private event?')) return;
+          state.privateEvents = state.privateEvents.filter(x => String(x.id) !== b.dataset.delPriv);
+          localStorage.setItem('cc_private_events', JSON.stringify(state.privateEvents));
+          loadUpcoming(true);
+          loadMonth(true);
+          toast(isJ ? 'حذف شد' : 'Deleted');
+        };
+      });
       list.querySelectorAll('.del-link').forEach(b => {
         b.onclick = async () => {
           if (!confirm(isJ ? 'حذف شود؟' : 'Delete?')) return;
@@ -2197,7 +2245,6 @@
 
     document.getElementById('searchInput').oninput = e => { state.search = e.target.value; renderCommunity(); };
     document.getElementById('btnAdminNew').onclick = () => {
-      if (!requireLogin()) return;
       document.getElementById('fDate').value = state.selectedISO;
       document.getElementById('eventModal').classList.add('open');
     };
@@ -2305,17 +2352,48 @@
     const evModal = document.getElementById('eventModal');
     document.getElementById('btnCancelEvent').onclick = () => evModal.classList.remove('open');
     evModal.onclick = e => { if (e.target === evModal) evModal.classList.remove('open'); };
+    document.getElementById('fVis').onchange = (e) => {
+      const isPriv = e.target.value === 'private';
+      document.getElementById('submitHint').textContent = isPriv
+        ? '🔒 این رویداد فقط روی گوشی شما ذخیره می‌شود و برای بقیه نمایش داده نمی‌شود.'
+        : (state.isAdmin ? 'شما ادمین هستید: رویداد عمومی بلافاصله منتشر می‌شود.' : 'پس از تایید ادمین، این رویداد روی تقویم همه نمایش داده می‌شود.');
+      document.getElementById('btnSubmitEvent').textContent = isPriv ? 'ذخیره شخصی' : (state.isAdmin ? 'ثبت و انتشار' : 'ارسال درخواست');
+    };
+
     document.getElementById('eventForm').onsubmit = async e => {
       e.preventDefault();
+      const vis = document.getElementById('fVis').value;
+      const cat = document.getElementById('fCat').value;
       const payload = {
         title: document.getElementById('fTitle').value.trim(),
         event_date: document.getElementById('fDate').value,
         event_time: document.getElementById('fTime').value || null,
-        category: document.getElementById('fCat').value,
-        is_yearly: document.getElementById('fCat').value === 'birthday',
+        category: cat,
+        is_yearly: cat === 'birthday',
         source_link: document.getElementById('fLink').value.trim() || null,
         description: document.getElementById('fDesc').value.trim() || null,
       };
+
+      // Personal event — stored strictly locally on user's device!
+      if (vis === 'private') {
+        const privEv = {
+          id: 'priv-' + Date.now(),
+          ...payload,
+          color: CATEGORIES[cat]?.color || '#8ca073',
+          is_private: true,
+        };
+        state.privateEvents.push(privEv);
+        localStorage.setItem('cc_private_events', JSON.stringify(state.privateEvents));
+        document.getElementById('eventForm').reset();
+        evModal.classList.remove('open');
+        toast('رویداد شخصی ذخیره شد 🔒');
+        await loadMonth(true);
+        if (state.view === 'community') await loadUpcoming(true);
+        if (state.view === 'year') await loadYear(true);
+        return;
+      }
+
+      if (!requireLogin()) return;
       const endpoint = state.isAdmin ? EVENTS_API_URL : `${EVENTS_API_URL}?action=submit`;
       const res = await fetch(endpoint, {
         method: 'POST',
