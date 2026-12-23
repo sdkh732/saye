@@ -15,8 +15,9 @@ CREATE TABLE IF NOT EXISTS public.events (
   description TEXT,
   event_date DATE NOT NULL,
   event_time TIME,
-  category TEXT NOT NULL DEFAULT 'event' CHECK (category IN ('event', 'meeting', 'occasion', 'urgent', 'notice')),
+  category TEXT NOT NULL DEFAULT 'event' CHECK (category IN ('event', 'meeting', 'occasion', 'urgent', 'notice', 'birthday')),
   color TEXT NOT NULL DEFAULT '#3b82f6',
+  is_yearly BOOLEAN NOT NULL DEFAULT false,
   created_by_tg_id BIGINT REFERENCES public.admins(telegram_id) ON DELETE SET NULL,
   created_by_name TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS public.events (
 
 CREATE INDEX IF NOT EXISTS idx_events_date ON public.events (event_date);
 CREATE INDEX IF NOT EXISTS idx_events_date_category ON public.events (event_date, category);
+CREATE INDEX IF NOT EXISTS idx_events_yearly ON public.events (is_yearly) WHERE is_yearly = true;
 
 CREATE TABLE IF NOT EXISTS public.bot_sessions (
   telegram_id BIGINT PRIMARY KEY,
