@@ -177,11 +177,50 @@ function formatEventLine(ev: Record<string, unknown>): string {
   const cat = CATS[String(ev.category)] || CATS.event;
   const time = ev.event_time ? ` — 🕒 ${String(ev.event_time).slice(0, 5)}` : "";
   const desc = ev.description ? `\n   ${escapeHtml(String(ev.description))}` : "";
-  return `${cat.label} <b>#${ev.id}</b> — <b>${escapeHtml(String(ev.title))}</b>${time}\n   📆 ${formatDualDate(String(ev.event_date))}${desc}`;
+  const link = ev.source_link ? `\n   🔗 <a href="${escapeHtml(String(ev.source_link))}">پیام مرتبط</a>` : "";
+  return `${cat.label} <b>#${ev.id}</b> — <b>${escapeHtml(String(ev.title))}</b>${time}\n   📆 ${formatDualDate(String(ev.event_date))}${desc}${link}`;
+}
+
+function extractForwardLink(message: Record<string, unknown>): string | null {
+  const fChat = message.forward_from_chat as Record<string, unknown> | undefined;
+  const fMsgId = message.forward_from_message_id as number | undefined;
+  if (fChat && fMsgId) {
+    if (fChat.username) return `https://t.me/${fChat.username}/${fMsgId}`;
+    const rawId = String(fChat.id || "").replace(/^-100/, "");
+    if (rawId) return `https://t.me/c/${rawId}/${fMsgId}`;
+  }
+  const fo = message.forward_origin as Record<string, unknown> | undefined;
+  if (fo && fo.type === "channel" && fo.chat && fo.message_id) {
+    const ch = fo.chat as Record<string, unknown>;
+    if (ch.username) return `https://t.me/${ch.username}/${fo.message_id}`;
+    const rawId = String(ch.id || "").replace(/^-100/, "");
+    if (rawId) return `https://t.me/c/${rawId}/${fo.message_id}`;
+  }
+  return null;
+}
+
+async function notifyAllAdmins(ev: Record<string, unknown>) {
+  const { data: admins } = await db.from("admins").select("telegram_id");
+  if (!admins || !admins.length) return;
+  const byLine = ev.submitted_by_name ? `\n👤 ارسال‌کننده: ${escapeHtml(String(ev.submitted_by_name))}` : "";
+  const text = `📩 <b>درخواست رویداد جدید (#${ev.id})</b>\n\n${formatEventLine(ev)}${byLine}`;
+  const markup = {
+    inline_keyboard: [[
+      { text: "✅ تایید و انتشار", callback_data: `approve:${ev.id}` },
+      { text: "❌ رد", callback_data: `reject:${ev.id}` },
+    ]],
+  };
+  await Promise.allSettled(admins.map((a) => sendMessage(Number(a.telegram_id), text, { reply_markup: markup })));
 }
 
 // ---------------- Finalize event creation ----------------
-async function saveDraftEvent(chatId: number, userId: number, adminName: string, draft: Record<string, unknown>) {
+async function saveDraftEvent(
+  chatId: number,
+  userId: number,
+  senderName: string,
+  draft: Record<string, unknown>,
+  asPending = false,
+) {
   const category = CATS[String(draft.category)] ? String(draft.category) : "event";
   const isYearly = category === "birthday" ? true : Boolean(draft.is_yearly);
   const { data, error } = await db
@@ -193,9 +232,13 @@ async function saveDraftEvent(chatId: number, userId: number, adminName: string,
       category,
       color: CATS[category].color,
       is_yearly: isYearly,
+      status: asPending ? "pending" : "approved",
+      source_link: draft.source_link ? String(draft.source_link) : null,
       description: draft.description ? String(draft.description) : null,
-      created_by_tg_id: userId,
-      created_by_name: adminName,
+      submitted_by_tg_id: asPending ? userId : null,
+      submitted_by_name: asPending ? senderName : null,
+      created_by_tg_id: asPending ? null : userId,
+      created_by_name: asPending ? null : senderName,
     })
     .select()
     .single();
@@ -204,6 +247,12 @@ async function saveDraftEvent(chatId: number, userId: number, adminName: string,
 
   if (error || !data) {
     await sendMessage(chatId, `❌ خطا در ثبت رویداد: ${escapeHtml(error?.message || "unknown")}`);
+    return;
+  }
+
+  if (asPending) {
+    await notifyAllAdmins(data);
+    await sendMessage(chatId, `📩 <b>درخواست شما برای ادمین‌ها ارسال شد!</b>\nپس از تایید نهایی، روی تقویم همه نمایش داده می‌شود.\n\n${formatEventLine(data)}`);
     return;
   }
 
@@ -216,7 +265,7 @@ async function saveDraftEvent(chatId: number, userId: number, adminName: string,
 
 // ---------------- Main Handler ----------------
 Deno.serve(async (req) => {
-  if (req.method !== "POST") return new Response("Countycal Bot OK", { status: 200 });
+  if (req.method !== "POST") return new Response("Stalendar Bot OK", { status: 200 });
 
   if (WEBHOOK_SECRET) {
     const incoming = req.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
@@ -243,7 +292,35 @@ Deno.serve(async (req) => {
     await tgCall("answerCallbackQuery", { callback_query_id: cqId });
 
     const admin = await getAdmin(userId);
-    if (!admin) return new Response("ok");
+
+    // Admin approve / reject pending community event request
+    if ((data.startsWith("approve:") || data.startsWith("reject:")) && admin) {
+      const evId = Number(data.split(":")[1]);
+      const newStatus = data.startsWith("approve:") ? "approved" : "rejected";
+      const approverName = admin.display_name || String(from.first_name || "Admin");
+      const { data: updated } = await db
+        .from("events")
+        .update({
+          status: newStatus,
+          created_by_tg_id: newStatus === "approved" ? userId : null,
+          created_by_name: newStatus === "approved" ? approverName : null,
+        })
+        .eq("id", evId)
+        .select()
+        .maybeSingle();
+
+      const label = newStatus === "approved"
+        ? `✅ تایید و منتشر شد توسط ${escapeHtml(approverName)}`
+        : `❌ رد شد توسط ${escapeHtml(approverName)}`;
+      await tgCall("editMessageText", {
+        chat_id: chatId,
+        message_id: msg.message_id,
+        text: `${updated ? formatEventLine(updated) + "\n\n" : ""}${label}`,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      });
+      return new Response("ok");
+    }
 
     const { data: sess } = await db
       .from("bot_sessions")
@@ -259,6 +336,7 @@ Deno.serve(async (req) => {
 
     if (!sess) return new Response("ok");
     const draft = (sess.draft || {}) as Record<string, unknown>;
+    const isPendingFlow = Boolean(draft._pending);
 
     if (data === "skip_time" && sess.step === "time") {
       draft.event_time = null;
@@ -279,19 +357,77 @@ Deno.serve(async (req) => {
       const cat = data.slice(4);
       if (CATS[cat]) {
         draft.category = cat;
-        await db.from("bot_sessions").update({ step: "description", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
-        await sendMessage(chatId, "توضیحات رویداد را بنویسید (یا دکمه رد کردن را بزنید):", {
-          reply_markup: {
-            inline_keyboard: [[{ text: "رد کردن (بدون توضیحات)", callback_data: "skip_desc" }]],
-          },
-        });
+        const nextStep = draft.source_link ? "description" : "source_link";
+        await db.from("bot_sessions").update({ step: nextStep, draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+        if (nextStep === "source_link") {
+          await sendMessage(chatId, "🔗 اگر پیام مرتبط در کانال یا گروه دارید، <b>لینکش را بفرستید</b> یا <b>همان پیام را فوروارد کنید</b>:", {
+            reply_markup: { inline_keyboard: [[{ text: "رد کردن (بدون لینک)", callback_data: "skip_link" }]] },
+          });
+        } else {
+          await sendMessage(chatId, "توضیحات رویداد را بنویسید (یا دکمه رد کردن را بزنید):", {
+            reply_markup: { inline_keyboard: [[{ text: "رد کردن (بدون توضیحات)", callback_data: "skip_desc" }]] },
+          });
+        }
       }
       return new Response("ok");
     }
 
+    if (data === "skip_link" && sess.step === "source_link") {
+      await db.from("bot_sessions").update({ step: "description", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+      await sendMessage(chatId, "توضیحات رویداد را بنویسید (یا دکمه رد کردن را بزنید):", {
+        reply_markup: { inline_keyboard: [[{ text: "رد کردن (بدون توضیحات)", callback_data: "skip_desc" }]] },
+      });
+      return new Response("ok");
+    }
+
+    if (data.startsWith("bc:") && sess.step === "bc_channel" && admin) {
+      const channel = data.slice(3);
+      if (!["bot", "app", "both"].includes(channel)) return new Response("ok");
+      const bcText = String(draft.bc_text || "").trim();
+      if (!bcText) {
+        await db.from("bot_sessions").delete().eq("telegram_id", userId);
+        await sendMessage(chatId, "متن خالی بود، لغو شد.");
+        return new Response("ok");
+      }
+
+      let delivered = 0;
+      if (channel === "bot" || channel === "both") {
+        const { data: users } = await db.from("bot_users").select("telegram_id");
+        const list = (users || []).map((u) => Number(u.telegram_id));
+        const formatted = `📢 <b>اطلاعیه Stalendar</b>\n\n${escapeHtml(bcText)}`;
+        const markup = appButtonMarkup() ? { reply_markup: appButtonMarkup() } : {};
+        for (let i = 0; i < list.length; i += 20) {
+          const chunk = list.slice(i, i + 20);
+          const results = await Promise.allSettled(chunk.map((tid) => sendMessage(tid, formatted, markup)));
+          for (const r of results) {
+            if (r.status === "fulfilled" && (r.value as { ok?: boolean })?.ok) delivered++;
+          }
+        }
+      }
+
+      const senderName = admin.display_name || String(from.first_name || "Admin");
+      await db.from("broadcasts").insert({
+        body: bcText,
+        channel,
+        sent_by_tg_id: userId,
+        sent_by_name: senderName,
+        delivered_count: delivered,
+      });
+      await db.from("bot_sessions").delete().eq("telegram_id", userId);
+
+      const chLabel = channel === "bot" ? "فقط بات" : channel === "app" ? "فقط وب‌اپ (نوتیفیکیشن)" : "هر دو (بات + وب‌اپ)";
+      await sendMessage(
+        chatId,
+        `✅ <b>اطلاع‌رسانی ارسال شد!</b>\n\n• کانال: ${chLabel}` +
+          (channel === "bot" || channel === "both" ? `\n• ارسال موفق در بات: <b>${delivered}</b> نفر` : "") +
+          (channel === "app" || channel === "both" ? `\n• نوتیفیکیشن وب‌اپ برای همه کاربران فعال شد.` : ""),
+      );
+      return new Response("ok");
+    }
+
     if (data === "skip_desc" && sess.step === "description") {
-      draft.description = null;
-      await saveDraftEvent(chatId, userId, admin.display_name || String(from.first_name || "Admin"), draft);
+      draft.description = draft.description ?? null;
+      await saveDraftEvent(chatId, userId, admin?.display_name || String(from.first_name || "کاربر"), draft, isPendingFlow || !admin);
       return new Response("ok");
     }
 
@@ -300,30 +436,95 @@ Deno.serve(async (req) => {
 
   // ---------- Message Handling ----------
   const message = update.message as Record<string, unknown> | undefined;
-  if (!message || !message.text) return new Response("ok");
+  if (!message) return new Response("ok");
 
-  const text = String(message.text).trim();
+  const text = String(message.text || message.caption || "").trim();
   const chatId = Number((message.chat as Record<string, unknown>).id);
   const from = message.from as Record<string, unknown>;
   const userId = Number(from.id);
   const firstName = String(from.first_name || "کاربر");
-  const cmd = text.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");
-  const argStr = text.slice(text.split(/\s+/)[0].length).trim();
+  const fwdLink = extractForwardLink(message);
+  if (!text && !fwdLink) return new Response("ok");
+
+  // Track subscriber for future broadcasts (best-effort)
+  db.from("bot_users").upsert({
+    telegram_id: userId,
+    username: from.username ? String(from.username) : null,
+    first_name: firstName,
+    last_seen_at: new Date().toISOString(),
+  }).then(() => {});
+
+  const cmd = text ? text.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "") : "";
+  const argStr = text ? text.slice(text.split(/\s+/)[0].length).trim() : "";
 
   // Public commands
   if (cmd === "/start") {
+    // Handle Web App Bot Login deep-link: /start login_<token>
+    if (argStr.startsWith("login_")) {
+      const loginToken = argStr.slice(6).trim();
+      const { data: pending } = await db
+        .from("login_sessions")
+        .select("token, status")
+        .eq("token", loginToken)
+        .maybeSingle();
+      if (!pending || pending.status !== "pending") {
+        await sendMessage(chatId, "⚠️ این لینک ورود منقضی یا قبلاً استفاده شده است. لطفاً دوباره از وب‌اپ دکمه ورود را بزنید.");
+        return new Response("ok");
+      }
+      const randBytes = new Uint8Array(24);
+      crypto.getRandomValues(randBytes);
+      const sessionToken = Array.from(randBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+      const username = from.username ? String(from.username) : null;
+      const { error: uErr } = await db
+        .from("login_sessions")
+        .update({
+          session_token: sessionToken,
+          status: "verified",
+          telegram_id: userId,
+          username,
+          display_name: firstName,
+          verified_at: new Date().toISOString(),
+        })
+        .eq("token", loginToken);
+      if (uErr) {
+        await sendMessage(chatId, "❌ خطا در تایید ورود. لطفاً دوباره تلاش کنید.");
+        return new Response("ok");
+      }
+      await sendMessage(
+        chatId,
+        `✅ <b>ورود شما با موفقیت تایید شد!</b>\n\nهویت: ${escapeHtml(firstName)}${username ? ` (@${escapeHtml(username)})` : ""}\nشناسه: <code>${userId}</code>\n\nالان می‌توانید به مرورگر/وب‌اپ تقویم برگردید.`,
+        appButtonMarkup() ? { reply_markup: appButtonMarkup() } : {},
+      );
+      return new Response("ok");
+    }
+
     const admin = await getAdmin(userId);
     const adminLines = admin
-      ? `\n\n🔐 <b>دستورات ادمین:</b>\n/new — افزودن رویداد جدید\n/birthday — افزودن تولد سالانه 🎂\n/delete &lt;id&gt; — حذف رویداد\n/admins — لیست ادمین‌ها`
+      ? `\n\n🔐 <b>دستورات ادمین:</b>\n/broadcast — اطلاع‌رسانی همگانی 📢\n/new — ثبت مستقیم رویداد\n/birthday — ثبت تولد سالانه 🎂\n/pending — بررسی درخواست‌های در انتظار تایید\n/delete &lt;id&gt; — حذف رویداد\n/admins — لیست ادمین‌ها`
       : "";
     await sendMessage(
       chatId,
-      `سلام ${escapeHtml(firstName)} 👋\nبه تقویم <b>Countycal</b> خوش آمدید.\n\n` +
-        `با این ربات می‌توانید رویدادهای جامعه را در دو حالت <b>شمسی</b> و <b>میلادی</b> مشاهده کنید.\n\n` +
-        `📌 <b>دستورات:</b>\n/today — رویدادهای امروز\n/events — رویدادهای پیش‌رو\n/myid — دریافت شناسه تلگرام شما` +
+      `سلام ${escapeHtml(firstName)} 👋\nبه تقویم جمعی <b>Stalendar</b> ⭐ خوش آمدید.\n\n` +
+        `📌 <b>دستورات عمومی:</b>\n` +
+        `/submit — درخواست ثبت رویداد جدید (یا یک پیام را فوروارد کنید!)\n` +
+        `/today — رویدادها و تولدهای امروز\n` +
+        `/events — رویدادهای پیش‌رو\n` +
+        `/myid — دریافت شناسه تلگرام شما` +
         adminLines,
       appButtonMarkup() ? { reply_markup: appButtonMarkup() } : {},
     );
+    return new Response("ok");
+  }
+
+  // Public event request command (anyone can submit!)
+  if (cmd === "/submit") {
+    await db.from("bot_sessions").upsert({
+      telegram_id: userId,
+      step: "title",
+      draft: { _pending: true },
+      updated_at: new Date().toISOString(),
+    });
+    await sendMessage(chatId, "📩 <b>درخواست ثبت رویداد جدید</b>\n\nعنوان رویداد را بنویسید (مثلاً: یه نفر سنگ خورد):\n(برای انصراف: /cancel)");
     return new Response("ok");
   }
 
@@ -339,11 +540,13 @@ Deno.serve(async (req) => {
       .from("events")
       .select("*")
       .eq("event_date", t)
+      .eq("status", "approved")
       .order("event_time", { ascending: true, nullsFirst: false });
     const { data: yearlyRows } = await db
       .from("events")
       .select("*")
-      .eq("is_yearly", true);
+      .eq("is_yearly", true)
+      .eq("status", "approved");
     const existingIds = new Set((rows || []).map((r) => r.id));
     const recurringToday = (yearlyRows || []).filter((r) => String(r.event_date).slice(5) === mmdd && !existingIds.has(r.id));
     const allToday = [...(rows || []), ...recurringToday];
@@ -361,6 +564,7 @@ Deno.serve(async (req) => {
     const { data: rows } = await db
       .from("events")
       .select("*")
+      .eq("status", "approved")
       .gte("event_date", t)
       .order("event_date", { ascending: true })
       .order("event_time", { ascending: true, nullsFirst: false })
@@ -383,9 +587,45 @@ Deno.serve(async (req) => {
 
   // Admin-only commands
   const admin = await getAdmin(userId);
-  if (["/new", "/birthday", "/delete", "/admins", "/addadmin", "/removeadmin"].includes(cmd)) {
+  if (["/new", "/birthday", "/broadcast", "/pending", "/delete", "/admins", "/addadmin", "/removeadmin"].includes(cmd)) {
     if (!admin) {
       await sendMessage(chatId, "⛔ این دستور فقط برای ادمین‌های مجاز فعال است.\nشناسه شما: <code>" + userId + "</code>");
+      return new Response("ok");
+    }
+
+    if (cmd === "/broadcast") {
+      await db.from("bot_sessions").upsert({
+        telegram_id: userId,
+        step: "bc_text",
+        draft: {},
+        updated_at: new Date().toISOString(),
+      });
+      await sendMessage(chatId, "📢 <b>اطلاع‌رسانی همگانی</b>\n\nمتن پیام دلخواه را بنویسید:\n(برای انصراف: /cancel)");
+      return new Response("ok");
+    }
+
+    if (cmd === "/pending") {
+      const { data: pend } = await db
+        .from("events")
+        .select("*")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true })
+        .limit(10);
+      if (!pend || !pend.length) {
+        await sendMessage(chatId, "✅ درخواست در انتظار تاییدی وجود ندارد.");
+        return new Response("ok");
+      }
+      for (const ev of pend) {
+        const byLine = ev.submitted_by_name ? `\n👤 ارسال‌کننده: ${escapeHtml(String(ev.submitted_by_name))}` : "";
+        await sendMessage(chatId, `📩 <b>در انتظار تایید (#${ev.id})</b>\n\n${formatEventLine(ev)}${byLine}`, {
+          reply_markup: {
+            inline_keyboard: [[
+              { text: "✅ تایید و انتشار", callback_data: `approve:${ev.id}` },
+              { text: "❌ رد", callback_data: `reject:${ev.id}` },
+            ]],
+          },
+        });
+      }
       return new Response("ok");
     }
 
@@ -470,101 +710,149 @@ Deno.serve(async (req) => {
     }
   }
 
-  // ---------- Active /new conversation steps ----------
-  if (admin) {
-    const { data: sess } = await db
-      .from("bot_sessions")
-      .select("step, draft")
-      .eq("telegram_id", userId)
-      .maybeSingle();
+  // ---------- Active conversation steps (ALL users for /submit, Admins for /new & /birthday) ----------
+  const { data: sess } = await db
+    .from("bot_sessions")
+    .select("step, draft")
+    .eq("telegram_id", userId)
+    .maybeSingle();
 
-    if (sess) {
-      const draft = (sess.draft || {}) as Record<string, unknown>;
+  if (sess) {
+    const draft = (sess.draft || {}) as Record<string, unknown>;
+    const asPending = Boolean(draft._pending) || !admin;
 
-      if (sess.step === "bday_name") {
-        draft.title = text.startsWith("تولد") ? text.slice(0, 140) : `تولد ${text}`.slice(0, 140);
-        await db.from("bot_sessions").update({ step: "bday_date", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
-        await sendMessage(
-          chatId,
-          "📆 تاریخ تولد را بفرستید (شمسی یا میلادی):\nمثال شمسی: <code>1380/04/15</code>\nمثال میلادی: <code>2001-07-06</code>",
-        );
-        return new Response("ok");
-      }
-
-      if (sess.step === "bday_date") {
-        const iso = parseFlexibleDate(text);
-        if (!iso) {
-          await sendMessage(chatId, "⚠️ فرمت تاریخ معتبر نیست.\nمثال شمسی: <code>1380/04/15</code> یا میلادی: <code>2001-07-06</code>");
-          return new Response("ok");
-        }
-        draft.event_date = iso;
-        draft.category = "birthday";
-        draft.is_yearly = true;
-        await db.from("bot_sessions").update({ step: "description", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
-        await sendMessage(chatId, `✅ تاریخ تولد: ${formatDualDate(iso)}\n(هر سال به‌صورت خودکار در تقویم نمایش داده می‌شود)\n\nاگر یادداشتی دارید بنویسید یا رد کنید:`, {
-          reply_markup: {
-            inline_keyboard: [[{ text: "رد کردن (ثبت تولد)", callback_data: "skip_desc" }]],
-          },
-        });
-        return new Response("ok");
-      }
-
-      if (sess.step === "title") {
-        draft.title = text.slice(0, 140);
-        await db.from("bot_sessions").update({ step: "date", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
-        await sendMessage(
-          chatId,
-          "📆 تاریخ رویداد را بفرستید (شمسی یا میلادی):\nمثال شمسی: <code>1405/10/02</code>\nمثال میلادی: <code>2026-12-23</code>",
-        );
-        return new Response("ok");
-      }
-
-      if (sess.step === "date") {
-        const iso = parseFlexibleDate(text);
-        if (!iso) {
-          await sendMessage(chatId, "⚠️ فرمت تاریخ معتبر نیست.\nمثال شمسی: <code>1405/10/02</code> یا میلادی: <code>2026-12-23</code>");
-          return new Response("ok");
-        }
-        draft.event_date = iso;
-        await db.from("bot_sessions").update({ step: "time", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
-        await sendMessage(chatId, `✅ تاریخ: ${formatDualDate(iso)}\n\n🕒 ساعت را بفرستید (مثال: <code>18:30</code>) یا دکمه رد کردن را بزنید:`, {
-          reply_markup: {
-            inline_keyboard: [[{ text: "رد کردن (بدون ساعت)", callback_data: "skip_time" }]],
-          },
-        });
-        return new Response("ok");
-      }
-
-      if (sess.step === "time") {
-        const normalized = normalizeDigits(text);
-        if (normalized === "-") {
-          draft.event_time = null;
-        } else if (/^([01]?\d|2[0-3]):([0-5]\d)$/.test(normalized)) {
-          const [h, m] = normalized.split(":");
-          draft.event_time = `${h.padStart(2, "0")}:${m}:00`;
-        } else {
-          await sendMessage(chatId, "⚠️ فرمت ساعت نامعتبر است. مثال: <code>18:30</code> یا برای رد کردن <code>-</code> بفرستید.");
-          return new Response("ok");
-        }
-        await db.from("bot_sessions").update({ step: "category", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
-        await sendMessage(chatId, "دسته‌بندی رویداد را انتخاب کنید:", {
+    if (sess.step === "bc_text" && admin) {
+      draft.bc_text = text.slice(0, 1500);
+      await db.from("bot_sessions").update({ step: "bc_channel", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+      await sendMessage(
+        chatId,
+        `📝 متن شما:\n«${escapeHtml(String(draft.bc_text))}»\n\n<b>این اطلاع‌رسانی از چه طریقی ارسال شود؟</b>`,
+        {
           reply_markup: {
             inline_keyboard: [
-              [{ text: "🔵 رویداد", callback_data: "cat:event" }, { text: "🟣 جلسه", callback_data: "cat:meeting" }],
-              [{ text: "🟢 مناسبت", callback_data: "cat:occasion" }, { text: "🔴 فوری", callback_data: "cat:urgent" }],
-              [{ text: "🟠 اطلاعیه", callback_data: "cat:notice" }, { text: "🎂 تولد (سالانه)", callback_data: "cat:birthday" }],
+              [{ text: "🤖 فقط بات تلگرام", callback_data: "bc:bot" }],
+              [{ text: "📲 فقط وب‌اپ (نوتیفیکیشن)", callback_data: "bc:app" }],
+              [{ text: "📢 هر دو (بات + وب‌اپ)", callback_data: "bc:both" }],
+              [{ text: "لغو", callback_data: "cancel" }],
             ],
           },
-        });
-        return new Response("ok");
-      }
-
-      if (sess.step === "description") {
-        draft.description = text === "-" ? null : text.slice(0, 1000);
-        await saveDraftEvent(chatId, userId, admin.display_name || firstName, draft);
-        return new Response("ok");
-      }
+        },
+      );
+      return new Response("ok");
     }
+
+    if (sess.step === "bday_name") {
+      draft.title = text.startsWith("تولد") ? text.slice(0, 140) : `تولد ${text}`.slice(0, 140);
+      await db.from("bot_sessions").update({ step: "bday_date", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+      await sendMessage(
+        chatId,
+        "📆 تاریخ تولد را بفرستید (شمسی یا میلادی):\nمثال شمسی: <code>1380/04/15</code>\nمثال میلادی: <code>2001-07-06</code>",
+      );
+      return new Response("ok");
+    }
+
+    if (sess.step === "bday_date") {
+      const iso = parseFlexibleDate(text);
+      if (!iso) {
+        await sendMessage(chatId, "⚠️ فرمت تاریخ معتبر نیست.\nمثال شمسی: <code>1380/04/15</code> یا میلادی: <code>2001-07-06</code>");
+        return new Response("ok");
+      }
+      draft.event_date = iso;
+      draft.category = "birthday";
+      draft.is_yearly = true;
+      await db.from("bot_sessions").update({ step: "description", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+      await sendMessage(chatId, `✅ تاریخ تولد: ${formatDualDate(iso)}\n(هر سال به‌صورت خودکار در تقویم نمایش داده می‌شود)\n\nاگر یادداشتی دارید بنویسید یا رد کنید:`, {
+        reply_markup: { inline_keyboard: [[{ text: "رد کردن (ثبت تولد)", callback_data: "skip_desc" }]] },
+      });
+      return new Response("ok");
+    }
+
+    if (sess.step === "title") {
+      draft.title = text.slice(0, 140);
+      await db.from("bot_sessions").update({ step: "date", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+      await sendMessage(
+        chatId,
+        "📆 تاریخ رویداد را بفرستید (شمسی یا میلادی):\nمثال شمسی: <code>1405/10/02</code>\nمثال میلادی: <code>2026-12-23</code>",
+      );
+      return new Response("ok");
+    }
+
+    if (sess.step === "date") {
+      const iso = parseFlexibleDate(text);
+      if (!iso) {
+        await sendMessage(chatId, "⚠️ فرمت تاریخ معتبر نیست.\nمثال شمسی: <code>1405/10/02</code> یا میلادی: <code>2026-12-23</code>");
+        return new Response("ok");
+      }
+      draft.event_date = iso;
+      await db.from("bot_sessions").update({ step: "time", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+      await sendMessage(chatId, `✅ تاریخ: ${formatDualDate(iso)}\n\n🕒 ساعت را بفرستید (مثال: <code>18:30</code>) یا دکمه رد کردن را بزنید:`, {
+        reply_markup: { inline_keyboard: [[{ text: "رد کردن (بدون ساعت)", callback_data: "skip_time" }]] },
+      });
+      return new Response("ok");
+    }
+
+    if (sess.step === "time") {
+      const normalized = normalizeDigits(text);
+      if (normalized === "-") {
+        draft.event_time = null;
+      } else if (/^([01]?\d|2[0-3]):([0-5]\d)$/.test(normalized)) {
+        const [h, m] = normalized.split(":");
+        draft.event_time = `${h.padStart(2, "0")}:${m}:00`;
+      } else {
+        await sendMessage(chatId, "⚠️ فرمت ساعت نامعتبر است. مثال: <code>18:30</code> یا برای رد کردن <code>-</code> بفرستید.");
+        return new Response("ok");
+      }
+      await db.from("bot_sessions").update({ step: "category", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+      await sendMessage(chatId, "دسته‌بندی رویداد را انتخاب کنید:", {
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: "🔵 رویداد", callback_data: "cat:event" }, { text: "🟣 جلسه", callback_data: "cat:meeting" }],
+            [{ text: "🟢 مناسبت", callback_data: "cat:occasion" }, { text: "🔴 فوری", callback_data: "cat:urgent" }],
+            [{ text: "🟠 اطلاعیه", callback_data: "cat:notice" }, { text: "🎂 تولد (سالانه)", callback_data: "cat:birthday" }],
+          ],
+        },
+      });
+      return new Response("ok");
+    }
+
+    if (sess.step === "source_link") {
+      if (fwdLink) draft.source_link = fwdLink;
+      else if (/^https?:\/\/\S+$/i.test(text)) draft.source_link = text.slice(0, 400);
+      else if (text !== "-") {
+        await sendMessage(chatId, "⚠️ لینک معتبر نیست. لینک <code>https://t.me/...</code> بفرستید، پیام را فوروارد کنید یا <code>-</code> بفرستید.");
+        return new Response("ok");
+      }
+      await db.from("bot_sessions").update({ step: "description", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+      await sendMessage(chatId, "توضیحات رویداد را بنویسید (یا دکمه رد کردن را بزنید):", {
+        reply_markup: { inline_keyboard: [[{ text: "رد کردن (بدون توضیحات)", callback_data: "skip_desc" }]] },
+      });
+      return new Response("ok");
+    }
+
+    if (sess.step === "description") {
+      draft.description = text === "-" ? (draft.description ?? null) : text.slice(0, 1000);
+      await saveDraftEvent(chatId, userId, admin?.display_name || firstName, draft, asPending);
+      return new Response("ok");
+    }
+  }
+
+  // ---------- Auto-detect forwarded channel/group message to start /submit ----------
+  if (fwdLink) {
+    await db.from("bot_sessions").upsert({
+      telegram_id: userId,
+      step: "title",
+      draft: {
+        _pending: !admin,
+        source_link: fwdLink,
+        description: text ? text.slice(0, 600) : null,
+      },
+      updated_at: new Date().toISOString(),
+    });
+    await sendMessage(
+      chatId,
+      `🔗 لینک پیام مرتبط دریافت شد!\n\nحالا <b>عنوان کوتاه رویداد</b> را بنویسید (مثلاً: یه نفر سنگ خورد):\n(برای انصراف: /cancel)`,
+    );
+    return new Response("ok");
   }
 
   return new Response("ok");
