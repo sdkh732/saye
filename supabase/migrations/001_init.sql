@@ -125,3 +125,20 @@ DROP POLICY IF EXISTS "Public read app broadcasts" ON public.broadcasts;
 CREATE POLICY "Public read app broadcasts"
   ON public.broadcasts FOR SELECT TO anon, authenticated
   USING (channel IN ('app', 'both'));
+
+-- Pending community sketch submissions (approved sketches copy into day_sketches)
+CREATE TABLE IF NOT EXISTS public.sketch_submissions (
+  id BIGSERIAL PRIMARY KEY,
+  event_date DATE NOT NULL,
+  image_data TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  submitted_by_tg_id BIGINT,
+  submitted_by_name TEXT,
+  reviewed_by_tg_id BIGINT REFERENCES public.admins(telegram_id) ON DELETE SET NULL,
+  reviewed_by_name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reviewed_at TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_sketch_subs_status ON public.sketch_submissions (status, created_at);
+ALTER TABLE public.sketch_submissions ENABLE ROW LEVEL SECURITY;
