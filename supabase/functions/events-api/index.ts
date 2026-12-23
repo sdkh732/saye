@@ -310,6 +310,69 @@ Deno.serve(async (req) => {
     return json({ ok: true, id: data.id, status: "pending" }, 201);
   }
 
+  // ---------- LOGGED-IN USER: SUBMIT TINY SKETCH FOR ADMIN APPROVAL ----------
+  if (req.method === "POST" && action === "sketch_submit") {
+    let body: Record<string, unknown>;
+    try {
+      body = await req.json();
+    } catch {
+      return json({ error: "Invalid JSON" }, 400);
+    }
+    const eventDate = String(body.event_date ?? "").trim();
+    const imageData = String(body.image_data ?? "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return json({ error: "Invalid event_date" }, 400);
+    const m = imageData.match(/^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return json({ error: "Invalid image data" }, 400);
+    // Keep strictly lightweight (max ~50KB decoded)
+    if (m[2].length > 70_000) return json({ error: "Sketch too large (keep under ~50KB)" }, 413);
+
+    const identity = formatIdentity(user);
+    const { data: sub, error } = await db
+      .from("sketch_submissions")
+      .insert({
+        event_date: eventDate,
+        image_data: imageData,
+        status: "pending",
+        submitted_by_tg_id: user.id,
+        submitted_by_name: identity,
+      })
+      .select("id, event_date")
+      .single();
+    if (error || !sub) return json({ error: error?.message || "Insert failed" }, 500);
+
+    // Send actual sketch image to all admins via Telegram sendPhoto
+    const binStr = atob(m[2]);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    const sizeKb = (bytes.length / 1024).toFixed(1);
+    const ext = m[1].split("/")[1] || "webp";
+    const { data: admins } = await db.from("admins").select("telegram_id");
+    if (botToken && admins && admins.length) {
+      const caption =
+        `🎨 <b>درخواست نقاشی روز (#${sub.id})</b>\n\n` +
+        `📆 تاریخ: <code>${escapeHtml(eventDate)}</code>\n` +
+        `📦 حجم: <code>${sizeKb} KB</code>\n` +
+        `👤 ارسال‌کننده: ${escapeHtml(identity)}`;
+      const markup = JSON.stringify({
+        inline_keyboard: [[
+          { text: "✅ تایید و انتشار", callback_data: `sk_approve:${sub.id}` },
+          { text: "❌ رد", callback_data: `sk_reject:${sub.id}` },
+        ]],
+      });
+      await Promise.allSettled(admins.map((a) => {
+        const fd = new FormData();
+        fd.append("chat_id", String(a.telegram_id));
+        fd.append("caption", caption);
+        fd.append("parse_mode", "HTML");
+        fd.append("reply_markup", markup);
+        fd.append("photo", new Blob([bytes], { type: m[1] }), `sketch-${sub.id}.${ext}`);
+        return fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, { method: "POST", body: fd });
+      }));
+    }
+
+    return json({ ok: true, id: sub.id, size_kb: Number(sizeKb), status: "pending" }, 201);
+  }
+
   const { data: admin } = await db
     .from("admins")
     .select("telegram_id, role, display_name")
