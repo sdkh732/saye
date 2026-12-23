@@ -293,6 +293,59 @@ Deno.serve(async (req) => {
 
     const admin = await getAdmin(userId);
 
+    // Admin approve / reject pending community SKETCH submission
+    if ((data.startsWith("sk_approve:") || data.startsWith("sk_reject:")) && admin) {
+      const subId = Number(data.split(":")[1]);
+      const approve = data.startsWith("sk_approve:");
+      const approverName = admin.display_name || String(from.first_name || "Admin");
+      const { data: sub } = await db
+        .from("sketch_submissions")
+        .select("*")
+        .eq("id", subId)
+        .maybeSingle();
+
+      if (!sub) {
+        await tgCall("editMessageCaption", {
+          chat_id: chatId,
+          message_id: msg.message_id,
+          caption: "⚠️ این درخواست نقاشی پیدا نشد.",
+        });
+        return new Response("ok");
+      }
+
+      await db
+        .from("sketch_submissions")
+        .update({
+          status: approve ? "approved" : "rejected",
+          reviewed_by_tg_id: userId,
+          reviewed_by_name: approverName,
+          reviewed_at: new Date().toISOString(),
+        })
+        .eq("id", subId);
+
+      if (approve) {
+        await db.from("day_sketches").upsert({
+          event_date: sub.event_date,
+          image_data: sub.image_data,
+          updated_by_tg_id: userId,
+          updated_by_name: sub.submitted_by_name || approverName,
+          updated_at: new Date().toISOString(),
+        });
+      }
+
+      const cap =
+        `🎨 نقاشی روز (#${sub.id}) — ${sub.event_date}\n` +
+        `👤 ارسال‌کننده: ${sub.submitted_by_name || "-"}\n\n` +
+        (approve ? `✅ تایید و روی تقویم همه منتشر شد توسط ${approverName}` : `❌ رد شد توسط ${approverName}`);
+
+      await tgCall("editMessageCaption", {
+        chat_id: chatId,
+        message_id: msg.message_id,
+        caption: cap,
+      });
+      return new Response("ok");
+    }
+
     // Admin approve / reject pending community event request
     if ((data.startsWith("approve:") || data.startsWith("reject:")) && admin) {
       const evId = Number(data.split(":")[1]);
