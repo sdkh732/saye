@@ -15,6 +15,7 @@ const CAT_COLORS: Record<string, string> = {
   occasion: "#10b981",
   urgent: "#ef4444",
   notice: "#f59e0b",
+  birthday: "#b5506e",
 };
 
 function json(data: unknown, status = 200): Response {
@@ -136,6 +137,7 @@ Deno.serve(async (req) => {
     const rawTime = body.event_time ? String(body.event_time).trim() : null;
     const category = CAT_COLORS[String(body.category ?? "event")] ? String(body.category) : "event";
     const description = body.description ? String(body.description).trim().slice(0, 1000) : null;
+    const isYearly = category === "birthday" ? true : Boolean(body.is_yearly);
 
     if (!title) return json({ error: "title is required" }, 400);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) return json({ error: "event_date must be YYYY-MM-DD" }, 400);
@@ -151,6 +153,7 @@ Deno.serve(async (req) => {
         event_time: rawTime ? (rawTime.length === 5 ? `${rawTime}:00` : rawTime) : null,
         category,
         color: CAT_COLORS[category],
+        is_yearly: isYearly,
         created_by_tg_id: user.id,
         created_by_name: displayName,
       })
