@@ -28,32 +28,62 @@
     }
 
     :root, html[data-theme="day"] {
-      --bg: #f7f5f0;
-      --bg-2: #eef0e3;
-      --bg-panel: #ffffff;
-      --modal-bg: #fcfbf8;
-      --input-bg: #f2f0ea;
-      --pill-bg: #ffffff;
-      --empty-bg: #efece4;
-      --face-bg: #f3f0e8;
-      --ivory: #2a2623;          /* crisp warm charcoal text (high contrast) */
-      --ivory-soft: #635c55;     /* readable muted gray-brown */
-      --ivory-dim: rgba(99, 92, 85, 0.28);
-      --ivory-faint: rgba(99, 92, 85, 0.14);
-      --gold: #d6dec9;           /* requested soft pastel #d6dec9 */
-      --gold-soft: rgba(214, 222, 201, 0.45);
-      --btn-fg: #2a2623;         /* readable dark charcoal on #d6dec9 */
-      --parchment: #fbfcf8;      /* clean cream day tile */
-      --parchment-2: #edf1e6;    /* gentle matching tint */
-      --ink: #2a2623;
-      --ink-soft: #5f6656;
+      --bg: #f4f7f0;
+      --bg-2: #d6dec9;           /* prominent requested #d6dec9 */
+      --bg-panel: #e3e9d9;       /* soft sage cards/panels instead of dark cream */
+      --modal-bg: #f7f9f4;
+      --input-bg: #e6ecdd;
+      --pill-bg: #d6dec9;        /* #d6dec9 action pills */
+      --empty-bg: #d6dec9;       /* #d6dec9 empty crosshatch tiles */
+      --face-bg: #d6dec9;        /* #d6dec9 mood faces */
+      --ivory: #232a1d;          /* crisp deep sage-charcoal text */
+      --ivory-soft: #4e5942;     /* readable muted olive-gray */
+      --ivory-dim: rgba(98, 114, 79, 0.36);
+      --ivory-faint: rgba(98, 114, 79, 0.18);
+      --gold: #8ca073;           /* deeper harmonious sage accent for crisp contrast */
+      --gold-soft: rgba(214, 222, 201, 0.72);
+      --btn-fg: #ffffff;
+      --parchment: #fcfdf9;      /* crisp day tiles pop against sage */
+      --parchment-2: #d6dec9;    /* #d6dec9 inner wash */
+      --ink: #232a1d;
+      --ink-soft: #4e5942;
       --rose: #b85d6f;
-      --nav-bg: rgba(251, 250, 246, 0.96);
+      --nav-bg: rgba(214, 222, 201, 0.96); /* #d6dec9 bottom nav */
       --font-fa: 'Vazirmatn', system-ui, -apple-system, sans-serif;
       --font-fa-disp: 'Vazirmatn', system-ui, -apple-system, sans-serif;
       --font-en: 'Vazirmatn', system-ui, -apple-system, sans-serif;
-      --lace-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 2 Q9 13 18 2 Q27 13 36 2' fill='none' stroke='%2399a888' stroke-opacity='0.58' stroke-width='1'/%3E%3Ccircle cx='9' cy='8.5' r='1.4' fill='%23d6dec9' fill-opacity='0.95'/%3E%3Ccircle cx='27' cy='8.5' r='1.4' fill='%23d6dec9' fill-opacity='0.95'/%3E%3C/svg%3E");
-      --crosshatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6' stroke='%2399a888' stroke-opacity='0.24' stroke-width='0.75'/%3E%3C/svg%3E");
+      --lace-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 2 Q9 13 18 2 Q27 13 36 2' fill='none' stroke='%238ca073' stroke-opacity='0.65' stroke-width='1.1'/%3E%3Ccircle cx='9' cy='8.5' r='1.5' fill='%23b5c4a1' fill-opacity='0.95'/%3E%3Ccircle cx='27' cy='8.5' r='1.5' fill='%23b5c4a1' fill-opacity='0.95'/%3E%3C/svg%3E");
+      --crosshatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6' stroke='%23788c62' stroke-opacity='0.26' stroke-width='0.8'/%3E%3C/svg%3E");
+    }
+
+    /* 3rd Theme: Soft Pastel Rose / Dusty Red */
+    html[data-theme="rose"] {
+      --bg: #faf4f4;
+      --bg-2: #edd9dc;
+      --bg-panel: #f5e6e8;
+      --modal-bg: #fcf8f8;
+      --input-bg: #f3e4e6;
+      --pill-bg: #edd9dc;
+      --empty-bg: #edd9dc;
+      --face-bg: #edd9dc;
+      --ivory: #2f2224;
+      --ivory-soft: #6e5257;
+      --ivory-dim: rgba(180, 130, 139, 0.42);
+      --ivory-faint: rgba(180, 130, 139, 0.2);
+      --gold: #b4828b;
+      --gold-soft: rgba(237, 217, 220, 0.72);
+      --btn-fg: #ffffff;
+      --parchment: #fffcfc;
+      --parchment-2: #edd9dc;
+      --ink: #2f2224;
+      --ink-soft: #6e5257;
+      --rose: #b85d6f;
+      --nav-bg: rgba(237, 217, 220, 0.96);
+      --font-fa: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      --font-fa-disp: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      --font-en: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      --lace-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 2 Q9 13 18 2 Q27 13 36 2' fill='none' stroke='%23b4828b' stroke-opacity='0.6' stroke-width='1.1'/%3E%3Ccircle cx='9' cy='8.5' r='1.5' fill='%23d8b4ba' fill-opacity='0.95'/%3E%3Ccircle cx='27' cy='8.5' r='1.5' fill='%23d8b4ba' fill-opacity='0.95'/%3E%3C/svg%3E");
+      --crosshatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6' stroke='%23b4828b' stroke-opacity='0.24' stroke-width='0.8'/%3E%3C/svg%3E");
     }
 
     html[data-theme="night"] {
@@ -1300,11 +1330,19 @@
     };
 
     function applyTheme() {
+      const valid = ['day', 'rose', 'night'];
+      if (!valid.includes(state.theme)) state.theme = 'day';
       document.documentElement.setAttribute('data-theme', state.theme);
       const btn = document.getElementById('btnToggleTheme');
-      if (btn) btn.textContent = state.theme === 'day' ? 'روز (پاستلی)' : 'شب (توری کلاسیک)';
+      const labels = {
+        day: 'سبز پاستلی (#d6dec9)',
+        rose: 'رز پاستلی',
+        night: 'شب (توری کلاسیک)',
+      };
+      if (btn) btn.textContent = labels[state.theme];
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = state.theme === 'day' ? '#f7f5f0' : '#13110e';
+      const colors = { day: '#f4f7f0', rose: '#faf4f4', night: '#13110e' };
+      if (meta) meta.content = colors[state.theme];
     }
 
     function authHeaders(extra = {}) {
@@ -2179,7 +2217,9 @@
     };
 
     document.getElementById('btnToggleTheme').onclick = () => {
-      state.theme = state.theme === 'day' ? 'night' : 'day';
+      const order = ['day', 'rose', 'night'];
+      const next = order[(order.indexOf(state.theme) + 1) % order.length];
+      state.theme = next;
       localStorage.setItem('cc_theme', state.theme);
       applyTheme();
     };
