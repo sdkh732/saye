@@ -18,6 +18,7 @@ const CATS: Record<string, { label: string; color: string }> = {
   occasion: { label: "🟢 مناسبت",   color: "#10b981" },
   urgent:   { label: "🔴 فوری",     color: "#ef4444" },
   notice:   { label: "🟠 اطلاعیه",  color: "#f59e0b" },
+  birthday: { label: "🎂 تولد",     color: "#b5506e" },
 };
 
 const J_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
@@ -182,6 +183,7 @@ function formatEventLine(ev: Record<string, unknown>): string {
 // ---------------- Finalize event creation ----------------
 async function saveDraftEvent(chatId: number, userId: number, adminName: string, draft: Record<string, unknown>) {
   const category = CATS[String(draft.category)] ? String(draft.category) : "event";
+  const isYearly = category === "birthday" ? true : Boolean(draft.is_yearly);
   const { data, error } = await db
     .from("events")
     .insert({
@@ -190,6 +192,7 @@ async function saveDraftEvent(chatId: number, userId: number, adminName: string,
       event_time: draft.event_time ? String(draft.event_time) : null,
       category,
       color: CATS[category].color,
+      is_yearly: isYearly,
       description: draft.description ? String(draft.description) : null,
       created_by_tg_id: userId,
       created_by_name: adminName,
@@ -265,7 +268,7 @@ Deno.serve(async (req) => {
           inline_keyboard: [
             [{ text: "🔵 رویداد", callback_data: "cat:event" }, { text: "🟣 جلسه", callback_data: "cat:meeting" }],
             [{ text: "🟢 مناسبت", callback_data: "cat:occasion" }, { text: "🔴 فوری", callback_data: "cat:urgent" }],
-            [{ text: "🟠 اطلاعیه", callback_data: "cat:notice" }],
+            [{ text: "🟠 اطلاعیه", callback_data: "cat:notice" }, { text: "🎂 تولد (سالانه)", callback_data: "cat:birthday" }],
           ],
         },
       });
@@ -311,7 +314,7 @@ Deno.serve(async (req) => {
   if (cmd === "/start") {
     const admin = await getAdmin(userId);
     const adminLines = admin
-      ? `\n\n🔐 <b>دستورات ادمین:</b>\n/new — افزودن رویداد جدید\n/delete &lt;id&gt; — حذف رویداد\n/admins — لیست ادمین‌ها`
+      ? `\n\n🔐 <b>دستورات ادمین:</b>\n/new — افزودن رویداد جدید\n/birthday — افزودن تولد سالانه 🎂\n/delete &lt;id&gt; — حذف رویداد\n/admins — لیست ادمین‌ها`
       : "";
     await sendMessage(
       chatId,
@@ -331,16 +334,24 @@ Deno.serve(async (req) => {
 
   if (cmd === "/today") {
     const t = todayISO();
+    const mmdd = t.slice(5);
     const { data: rows } = await db
       .from("events")
       .select("*")
       .eq("event_date", t)
       .order("event_time", { ascending: true, nullsFirst: false });
+    const { data: yearlyRows } = await db
+      .from("events")
+      .select("*")
+      .eq("is_yearly", true);
+    const existingIds = new Set((rows || []).map((r) => r.id));
+    const recurringToday = (yearlyRows || []).filter((r) => String(r.event_date).slice(5) === mmdd && !existingIds.has(r.id));
+    const allToday = [...(rows || []), ...recurringToday];
 
-    if (!rows || rows.length === 0) {
+    if (allToday.length === 0) {
       await sendMessage(chatId, `📅 امروز (${formatDualDate(t)})\nرویدادی ثبت نشده است.`);
     } else {
-      await sendMessage(chatId, `📅 <b>رویدادهای امروز</b>\n${formatDualDate(t)}\n\n` + rows.map(formatEventLine).join("\n\n"));
+      await sendMessage(chatId, `📅 <b>رویدادهای امروز</b>\n${formatDualDate(t)}\n\n` + allToday.map(formatEventLine).join("\n\n"));
     }
     return new Response("ok");
   }
@@ -372,9 +383,20 @@ Deno.serve(async (req) => {
 
   // Admin-only commands
   const admin = await getAdmin(userId);
-  if (["/new", "/delete", "/admins", "/addadmin", "/removeadmin"].includes(cmd)) {
+  if (["/new", "/birthday", "/delete", "/admins", "/addadmin", "/removeadmin"].includes(cmd)) {
     if (!admin) {
       await sendMessage(chatId, "⛔ این دستور فقط برای ادمین‌های مجاز فعال است.\nشناسه شما: <code>" + userId + "</code>");
+      return new Response("ok");
+    }
+
+    if (cmd === "/birthday") {
+      await db.from("bot_sessions").upsert({
+        telegram_id: userId,
+        step: "bday_name",
+        draft: { category: "birthday", is_yearly: true },
+        updated_at: new Date().toISOString(),
+      });
+      await sendMessage(chatId, "🎂 <b>ثبت تولد سالانه</b>\n\nنام شخص را بنویسید:\n(مثال: تولد سارا)\nبرای انصراف: /cancel");
       return new Response("ok");
     }
 
@@ -459,6 +481,34 @@ Deno.serve(async (req) => {
     if (sess) {
       const draft = (sess.draft || {}) as Record<string, unknown>;
 
+      if (sess.step === "bday_name") {
+        draft.title = text.startsWith("تولد") ? text.slice(0, 140) : `تولد ${text}`.slice(0, 140);
+        await db.from("bot_sessions").update({ step: "bday_date", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+        await sendMessage(
+          chatId,
+          "📆 تاریخ تولد را بفرستید (شمسی یا میلادی):\nمثال شمسی: <code>1380/04/15</code>\nمثال میلادی: <code>2001-07-06</code>",
+        );
+        return new Response("ok");
+      }
+
+      if (sess.step === "bday_date") {
+        const iso = parseFlexibleDate(text);
+        if (!iso) {
+          await sendMessage(chatId, "⚠️ فرمت تاریخ معتبر نیست.\nمثال شمسی: <code>1380/04/15</code> یا میلادی: <code>2001-07-06</code>");
+          return new Response("ok");
+        }
+        draft.event_date = iso;
+        draft.category = "birthday";
+        draft.is_yearly = true;
+        await db.from("bot_sessions").update({ step: "description", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
+        await sendMessage(chatId, `✅ تاریخ تولد: ${formatDualDate(iso)}\n(هر سال به‌صورت خودکار در تقویم نمایش داده می‌شود)\n\nاگر یادداشتی دارید بنویسید یا رد کنید:`, {
+          reply_markup: {
+            inline_keyboard: [[{ text: "رد کردن (ثبت تولد)", callback_data: "skip_desc" }]],
+          },
+        });
+        return new Response("ok");
+      }
+
       if (sess.step === "title") {
         draft.title = text.slice(0, 140);
         await db.from("bot_sessions").update({ step: "date", draft, updated_at: new Date().toISOString() }).eq("telegram_id", userId);
@@ -502,7 +552,7 @@ Deno.serve(async (req) => {
             inline_keyboard: [
               [{ text: "🔵 رویداد", callback_data: "cat:event" }, { text: "🟣 جلسه", callback_data: "cat:meeting" }],
               [{ text: "🟢 مناسبت", callback_data: "cat:occasion" }, { text: "🔴 فوری", callback_data: "cat:urgent" }],
-              [{ text: "🟠 اطلاعیه", callback_data: "cat:notice" }],
+              [{ text: "🟠 اطلاعیه", callback_data: "cat:notice" }, { text: "🎂 تولد (سالانه)", callback_data: "cat:birthday" }],
             ],
           },
         });
