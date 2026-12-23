@@ -1,15 +1,25 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-style="paper">
+<html lang="fa" dir="rtl" data-theme="day">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f3ede0" />
-  <title>تقویم</title>
+  <meta name="theme-color" content="#f4f7e6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Stalendar" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <title>Stalendar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    /* ======================================================================
+       CANARY GREEN DAY MODE + ANTIQUE NIGHT MODE — Casual Vazirmatn Font
+       ====================================================================== */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -17,853 +27,1086 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    :root {
-      --font-display-fa: 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
-      --font-body-fa: 'Noto Naskh Arabic', 'Amiri', Georgia, serif;
-      --font-en: 'Cormorant Garamond', Georgia, serif;
-
-      /* Paper default */
-      --bg: #ece5d5;
-      --surface: #f4efe4;
-      --surface-alt: #ebe3d3;
-      --ink: #27231e;
-      --ink-soft: #5f584d;
-      --ink-faint: rgba(45, 39, 31, 0.2);
-      --rule: rgba(45, 39, 31, 0.34);
-      --rule-strong: rgba(39, 35, 30, 0.62);
-      --weekend: #923a31;
-      --wash: rgba(39, 35, 30, 0.085);
-      --accent-ink: #2b2722;
-      --accent-fg: #f4efe4;
+    :root, html[data-theme="day"] {
+      --bg: #f7f5f0;
+      --bg-2: #eef0e3;
+      --bg-panel: #ffffff;
+      --modal-bg: #fcfbf8;
+      --input-bg: #f2f0ea;
+      --pill-bg: #ffffff;
+      --empty-bg: #efece4;
+      --face-bg: #f3f0e8;
+      --ivory: #2a2623;          /* crisp warm charcoal text (high contrast) */
+      --ivory-soft: #635c55;     /* readable muted gray-brown */
+      --ivory-dim: rgba(99, 92, 85, 0.28);
+      --ivory-faint: rgba(99, 92, 85, 0.14);
+      --gold: #d6dec9;           /* requested soft pastel #d6dec9 */
+      --gold-soft: rgba(214, 222, 201, 0.45);
+      --btn-fg: #2a2623;         /* readable dark charcoal on #d6dec9 */
+      --parchment: #fbfcf8;      /* clean cream day tile */
+      --parchment-2: #edf1e6;    /* gentle matching tint */
+      --ink: #2a2623;
+      --ink-soft: #5f6656;
+      --rose: #b85d6f;
+      --nav-bg: rgba(251, 250, 246, 0.96);
+      --font-fa: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      --font-fa-disp: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      --font-en: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      --lace-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 2 Q9 13 18 2 Q27 13 36 2' fill='none' stroke='%2399a888' stroke-opacity='0.58' stroke-width='1'/%3E%3Ccircle cx='9' cy='8.5' r='1.4' fill='%23d6dec9' fill-opacity='0.95'/%3E%3Ccircle cx='27' cy='8.5' r='1.4' fill='%23d6dec9' fill-opacity='0.95'/%3E%3C/svg%3E");
+      --crosshatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6' stroke='%2399a888' stroke-opacity='0.24' stroke-width='0.75'/%3E%3C/svg%3E");
     }
 
-    html[data-style="gothic"] {
-      --bg: #070709;
-      --surface: #0b0b0d;
-      --surface-alt: #131216;
-      --ink: #e5dbc3;
-      --ink-soft: #9f947c;
-      --ink-faint: rgba(229, 219, 195, 0.16);
-      --rule: rgba(229, 219, 195, 0.32);
-      --rule-strong: rgba(229, 219, 195, 0.62);
-      --weekend: #c9867f;
-      --wash: rgba(229, 219, 195, 0.11);
-      --accent-ink: #dfd3b5;
-      --accent-fg: #0a0a0c;
+    html[data-theme="night"] {
+      --bg: #13110e;
+      --bg-2: #1b1814;
+      --bg-panel: #1f1b16;
+      --modal-bg: #181511;
+      --input-bg: #221e19;
+      --pill-bg: rgba(25, 22, 18, 0.78);
+      --empty-bg: #16130f;
+      --face-bg: #231f1a;
+      --ivory: #e6dac0;
+      --ivory-soft: #b9ae95;
+      --ivory-dim: rgba(230, 218, 192, 0.32);
+      --ivory-faint: rgba(230, 218, 192, 0.14);
+      --gold: #d6be8a;
+      --gold-soft: rgba(214, 190, 138, 0.18);
+      --btn-fg: #15120e;
+      --parchment: #f4ecdc;
+      --parchment-2: #eae0c9;
+      --ink: #27221c;
+      --ink-soft: #63594a;
+      --rose: #b8566d;
+      --nav-bg: rgba(16, 14, 11, 0.96);
+      --lace-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 2 Q9 13 18 2 Q27 13 36 2' fill='none' stroke='%23dfd3b5' stroke-opacity='0.62' stroke-width='1'/%3E%3Ccircle cx='9' cy='8.5' r='1.3' fill='%23dfd3b5' fill-opacity='0.65'/%3E%3Ccircle cx='27' cy='8.5' r='1.3' fill='%23dfd3b5' fill-opacity='0.65'/%3E%3C/svg%3E");
+      --crosshatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 8 L8 0 M-2 2 L2 -2 M6 10 L10 6 M0 0 L8 8' stroke='%23dfd3b5' stroke-opacity='0.14' stroke-width='0.7'/%3E%3C/svg%3E");
     }
 
     html, body {
       min-height: 100%;
       background-color: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-body-fa);
-      line-height: 1.55;
+      color: var(--ivory);
+      font-family: var(--font-fa);
+      line-height: 1.45;
       overflow-x: hidden;
-      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    html[lang="en"] body {
-      font-family: var(--font-en);
-      font-size: 16px;
-    }
+    html[lang="en"] body { font-family: var(--font-en); }
 
-    /* Subtle cotton paper grain */
-    html[data-style="paper"] body {
+    body {
       background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.045'/%3E%3C/svg%3E");
+        radial-gradient(ellipse at 50% 0%, rgba(214, 190, 138, 0.08), transparent 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(214, 190, 138, 0.05), transparent 50%);
     }
 
-    html[data-style="gothic"] body {
-      background-image: radial-gradient(ellipse at 50% 0%, rgba(223, 211, 181, 0.07), transparent 52%);
-    }
-
-    /* ======================================================================
-       PORTRAIT MOBILE SHELL
-       ====================================================================== */
-    .shell {
+    /* Portrait App Shell */
+    .app {
       position: relative;
       width: 100%;
       max-width: 440px;
       min-height: 100dvh;
       margin: 0 auto;
-      background: var(--surface);
-      padding: 10px 14px calc(22px + env(safe-area-inset-bottom, 0px));
+      padding: 10px 10px calc(76px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
-      gap: 10px;
     }
 
-    /* Paper journal binding edge */
-    html[data-style="paper"] .shell {
-      background-image:
-        linear-gradient(90deg, rgba(40,32,20,0.06) 0%, transparent 18px, transparent calc(100% - 10px), rgba(40,32,20,0.04) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
-      box-shadow: 0 0 42px rgba(45, 36, 22, 0.16);
-    }
-
-    /* Faint vertical binding dots on left margin in paper mode */
-    .binding-holes {
-      display: none;
-    }
-    html[data-style="paper"] .binding-holes {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: absolute;
-      top: 56px;
-      bottom: 90px;
-      left: 5px;
-      width: 3px;
-      pointer-events: none;
-      opacity: 0.28;
-    }
-    html[data-style="paper"] .binding-holes span {
-      display: block;
-      width: 3px;
-      height: 11px;
-      border-left: 1px dashed #3b3328;
-    }
-
-    /* Gothic fine lace frame around the whole portrait page */
-    .lace-border {
-      display: none;
-      position: absolute;
-      inset: 6px;
-      pointer-events: none;
-      z-index: 1;
-      border: 1px solid rgba(229, 219, 195, 0.48);
-    }
-    html[data-style="gothic"] .lace-border {
-      display: block;
-      box-shadow: inset 0 0 0 4px #0b0b0d, inset 0 0 0 5px rgba(229, 219, 195, 0.24);
-      background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Cpath d='M0 1 Q9 11 18 1 Q27 11 36 1' fill='none' stroke='%23dfd3b5' stroke-opacity='0.48' stroke-width='0.9'/%3E%3Ccircle cx='9' cy='6' r='1.3' fill='%23dfd3b5' fill-opacity='0.45'/%3E%3Ccircle cx='27' cy='6' r='1.3' fill='%23dfd3b5' fill-opacity='0.45'/%3E%3C/svg%3E"),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Cpath d='M0 11 Q9 1 18 11 Q27 1 36 11' fill='none' stroke='%23dfd3b5' stroke-opacity='0.48' stroke-width='0.9'/%3E%3Ccircle cx='9' cy='6' r='1.3' fill='%23dfd3b5' fill-opacity='0.45'/%3E%3Ccircle cx='27' cy='6' r='1.3' fill='%23dfd3b5' fill-opacity='0.45'/%3E%3C/svg%3E");
-      background-repeat: repeat-x, repeat-x;
-      background-position: top center, bottom center;
-    }
-
-    html[data-style="gothic"] .shell {
-      padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .corner {
-      display: none;
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      color: #dfd3b5;
-      opacity: 0.78;
-      pointer-events: none;
-      z-index: 2;
-    }
-    html[data-style="gothic"] .corner { display: block; }
-    .corner.tl { top: 4px; left: 4px; }
-    .corner.tr { top: 4px; right: 4px; transform: scaleX(-1); }
-    .corner.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
-    .corner.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
-
-    /* ======================================================================
-       QUIET TOP UTILITY STRIP (NO brand name, NO clunky style words)
-       ====================================================================== */
-    .util-bar {
-      position: relative;
-      z-index: 3;
+    /* Top Header */
+    .top-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2px 2px 6px;
-      border-bottom: 1px solid var(--ink-faint);
+      gap: 8px;
+      padding: 4px 4px 8px;
     }
 
-    .util-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .quiet-btn {
-      border: 0;
-      background: transparent;
-      color: var(--ink-soft);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 3px 2px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: color 0.16s ease, opacity 0.16s ease;
-    }
-    .quiet-btn:hover { color: var(--ink); }
-    .quiet-btn.active {
-      color: var(--ink);
-      font-weight: 700;
-      border-bottom: 1.5px solid var(--rule-strong);
-    }
-
-    .icon-toggle {
-      width: 30px;
-      height: 30px;
-      border: 1px solid var(--ink-faint);
-      background: transparent;
-      color: var(--ink);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.15s ease;
-    }
-    .icon-toggle:active { transform: scale(0.9); }
-    .icon-toggle svg { width: 15px; height: 15px; }
-
-    /* ======================================================================
-       PHYSICAL 3D PAGE-FLIP STAGE
-       ====================================================================== */
-    .flip-viewport {
-      position: relative;
-      z-index: 3;
-      perspective: 1400px;
-      perspective-origin: 50% 45%;
-    }
-
-    .page-sheet {
-      position: relative;
-      background: var(--surface);
-      backface-visibility: hidden;
-      padding: 4px 0 8px;
-    }
-
-    /* Cloned departing sheet that ACTUALLY swings over in 3D */
-    .page-flip-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      background: var(--surface);
-      pointer-events: none;
-      backface-visibility: hidden;
-      transform-style: preserve-3d;
-      overflow: hidden;
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.24);
-      border-radius: 2px;
-    }
-
-    .page-flip-overlay::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(90deg, rgba(0,0,0,0.0), rgba(0,0,0,0.18) 55%, rgba(0,0,0,0.02));
-      opacity: 0;
-      animation: shadeSweep 0.56s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
-    }
-
-    .page-flip-overlay.turn-left {
-      transform-origin: left center;
-      animation: swingLeft 0.56s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
-    }
-
-    .page-flip-overlay.turn-right {
-      transform-origin: right center;
-      animation: swingRight 0.56s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
-    }
-
-    @keyframes swingLeft {
-      0%   { transform: rotateY(0deg); opacity: 1; }
-      30%  { transform: rotateY(-28deg); opacity: 0.98; }
-      75%  { transform: rotateY(-88deg); opacity: 0.65; }
-      100% { transform: rotateY(-112deg); opacity: 0; }
-    }
-
-    @keyframes swingRight {
-      0%   { transform: rotateY(0deg); opacity: 1; }
-      30%  { transform: rotateY(28deg); opacity: 0.98; }
-      75%  { transform: rotateY(88deg); opacity: 0.65; }
-      100% { transform: rotateY(112deg); opacity: 0; }
-    }
-
-    @keyframes shadeSweep {
-      0%   { opacity: 0; }
-      45%  { opacity: 0.85; }
-      100% { opacity: 0; }
-    }
-
-    /* Subtle reveal on incoming page beneath */
-    .page-sheet.reveal {
-      animation: pageReveal 0.48s ease;
-    }
-    @keyframes pageReveal {
-      0%   { opacity: 0.62; transform: scale(0.992); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    /* ======================================================================
-       MONTH HEADER (NO big month number — pure editorial month + year)
-       ====================================================================== */
-    .month-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 2px 10px;
-      border-bottom: 1.5px solid var(--rule-strong);
-    }
-
-    .month-center {
-      text-align: center;
-      flex: 1;
-    }
-
-    .month-title {
-      font-family: var(--font-display-fa);
-      font-size: 26px;
-      font-weight: 700;
-      line-height: 1.15;
-      color: var(--ink);
-    }
-
-    html[lang="en"] .month-title {
-      font-family: var(--font-en);
-      font-size: 28px;
-      font-style: italic;
-      letter-spacing: 0.02em;
-    }
-
-    .month-sub {
-      font-size: 11.5px;
-      color: var(--ink-soft);
-      margin-top: 1px;
-    }
-
-    .arrow-btn {
+    .head-btn {
       width: 34px;
       height: 34px;
       border: 0;
       background: transparent;
-      color: var(--ink);
-      font-size: 22px;
-      line-height: 1;
+      color: var(--ivory);
       display: grid;
       place-items: center;
       cursor: pointer;
-      opacity: 0.78;
-      transition: opacity 0.15s ease, transform 0.12s ease;
+      opacity: 0.86;
+      transition: transform 0.14s ease, opacity 0.14s ease;
     }
-    .arrow-btn:hover { opacity: 1; }
-    .arrow-btn:active { transform: scale(0.86); }
+    .head-btn:active { transform: scale(0.88); }
+    .head-btn svg { width: 20px; height: 20px; }
+
+    .head-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .flourish {
+      color: var(--ivory-soft);
+      font-size: 13px;
+      opacity: 0.72;
+      user-select: none;
+    }
+
+    .head-title {
+      font-family: var(--font-fa-disp);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ivory);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    html[lang="en"] .head-title {
+      font-family: var(--font-en);
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Lace divider band */
+    .lace-divider {
+      height: 14px;
+      width: 100%;
+      background-image: var(--lace-band);
+      background-repeat: repeat-x;
+      background-position: center;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+    .lace-divider.flip { transform: scaleY(-1); margin: 8px 0 6px; }
+
+    /* Compact lace-bordered action pills (Monthly View) */
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .lace-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 6px;
+      border-radius: 999px;
+      border: 1px dashed var(--ivory-dim);
+      background: var(--pill-bg);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .lace-pill:active { transform: scale(0.95); }
+    .lace-pill:hover { background: var(--gold-soft); }
+    .lace-pill svg { width: 13px; height: 13px; opacity: 0.85; }
 
     /* ======================================================================
-       WEEKDAYS & HAND-RULED GRID (Portrait mobile optimized)
+       VIEW 1: MONTHLY VIEW — Parchment Stamp Tiles Grid + 3D Page Flip
        ====================================================================== */
+    .flip-viewport {
+      perspective: 1400px;
+      position: relative;
+    }
+
+    .month-sheet {
+      position: relative;
+      background: var(--bg);
+      backface-visibility: hidden;
+    }
+
+    .page-flip-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: var(--bg);
+      pointer-events: none;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      overflow: hidden;
+    }
+    .page-flip-overlay.turn-left {
+      transform-origin: left center;
+      animation: swingLeft 0.52s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+    }
+    .page-flip-overlay.turn-right {
+      transform-origin: right center;
+      animation: swingRight 0.52s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+    }
+    @keyframes swingLeft {
+      0% { transform: rotateY(0deg); opacity: 1; }
+      70% { transform: rotateY(-88deg); opacity: 0.65; }
+      100% { transform: rotateY(-112deg); opacity: 0; }
+    }
+    @keyframes swingRight {
+      0% { transform: rotateY(0deg); opacity: 1; }
+      70% { transform: rotateY(88deg); opacity: 0.65; }
+      100% { transform: rotateY(112deg); opacity: 0; }
+    }
+
     .weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
-      border-bottom: 1px solid var(--rule);
+      margin-bottom: 5px;
     }
-
     .weekdays span {
       font-size: 11px;
       font-weight: 600;
-      color: var(--ink-soft);
-      padding: 6px 0 5px;
+      color: var(--ivory-soft);
+      letter-spacing: 0.04em;
     }
-    html[lang="en"] .weekdays span {
-      font-family: var(--font-en);
-      font-size: 12px;
-      letter-spacing: 0.07em;
-    }
-    .weekdays span.wknd { color: var(--weekend); }
+    html[lang="en"] .weekdays span { font-family: var(--font-en); font-size: 12.5px; }
+    .weekdays span.wknd { color: var(--gold); }
 
-    .days-grid {
+    .tiles-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      border-inline-start: 1px solid var(--ink-faint);
-      user-select: none;
+      gap: 4px;
       touch-action: pan-y;
+      user-select: none;
     }
 
-    .day-cell {
+    /* Empty crosshatch lace tile */
+    .tile-empty {
+      aspect-ratio: 0.78;
+      border-radius: 5px;
+      border: 1px dashed var(--ivory-dim);
+      background-color: var(--empty-bg);
+      background-image: var(--crosshatch);
+    }
+
+    /* Cream Parchment Illustrated Day Tile */
+    .day-tile {
       position: relative;
-      height: 50px;
-      padding: 4px 3px 3px;
-      border: 0;
-      border-inline-end: 1px solid var(--ink-faint);
-      border-bottom: 1px solid var(--ink-faint);
-      background: transparent;
+      aspect-ratio: 0.78;
+      border-radius: 5px;
+      border: 1px solid #d5c7a8;
+      background: var(--parchment);
       color: var(--ink);
-      font-family: inherit;
+      padding: 2px;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
       cursor: pointer;
-      transition: background 0.14s ease;
+      overflow: hidden;
+      /* Subtle vintage stamp/lace outer outline */
+      box-shadow: 0 0 0 1px rgba(230, 218, 192, 0.22), inset 0 0 0 1px rgba(105, 88, 60, 0.16);
+      transition: transform 0.12s ease, box-shadow 0.14s ease;
+    }
+    .day-tile:active { transform: scale(0.94); }
+
+    /* Highlighted selected / today golden lace frame */
+    .day-tile.today {
+      box-shadow: 0 0 0 1.5px var(--gold), 0 0 8px rgba(214, 190, 138, 0.35);
+      border-color: var(--gold);
+    }
+    .day-tile.selected {
+      background: #fff9eb;
+      box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(214, 190, 138, 0.55);
+      border-color: #fff3d1;
+      transform: scale(1.03);
+      z-index: 2;
     }
 
-    html[data-style="paper"] .day-cell {
-      border-color: rgba(45, 39, 31, 0.24);
-    }
-
-    html[data-style="gothic"] .day-cell {
-      border-color: rgba(229, 219, 195, 0.22);
-    }
-
-    .day-cell.empty {
-      pointer-events: none;
-      opacity: 0.28;
-    }
-
-    .day-cell .num {
+    .tile-num-row {
       position: relative;
-      z-index: 1;
-      font-family: var(--font-display-fa);
-      font-size: 16px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      padding: 1px 2px 0;
+    }
+
+    .tile-num {
+      font-family: var(--font-fa-disp);
+      font-size: 11px;
       font-weight: 700;
       line-height: 1;
-      padding: 3px 5px;
-    }
-    html[lang="en"] .day-cell .num {
-      font-family: var(--font-en);
-      font-size: 17px;
-      font-weight: 600;
+      color: var(--ink);
     }
 
-    .day-cell.wknd .num { color: var(--weekend); }
+    .tile-stars {
+      font-size: 11px;
+      line-height: 1;
+      letter-spacing: -1px;
+      color: #c89a2c;
+      white-space: nowrap;
+      user-select: none;
+    }
 
-    /* Hand-drawn pencil circle SVG on Today */
-    .today-ring {
+    /* Subtle starry glow on days with events */
+    .day-tile.has-event {
+      border-color: #d4b968;
+      box-shadow: 0 0 0 1px rgba(212, 185, 104, 0.35), inset 0 0 8px rgba(235, 206, 118, 0.16);
+    }
+    html[lang="en"] .tile-num { font-family: var(--font-en); font-size: 12px; }
+    .day-tile.wknd .tile-num { color: var(--rose); }
+
+    .tile-sketch {
       position: absolute;
-      top: 1px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 30px;
-      height: 26px;
+      inset: 2px;
+      width: calc(100% - 4px);
+      height: calc(100% - 4px);
+      object-fit: cover;
+      border-radius: 3px;
+      opacity: 0.92;
       pointer-events: none;
-      color: var(--weekend);
-      opacity: 0.85;
-    }
-    html[data-style="gothic"] .today-ring {
-      color: #dfd3b5;
-      opacity: 0.9;
+      z-index: 1;
     }
 
-    .day-cell.selected {
-      background: var(--wash);
-    }
-    html[data-style="gothic"] .day-cell.selected {
-      background: #dfd3b5;
-      color: #0a0a0c;
-    }
-    html[data-style="gothic"] .day-cell.selected .num {
-      color: #0a0a0c !important;
+    .tile-center {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      line-height: 1;
     }
 
-    /* Ink dot indicators */
-    .cell-dots {
+    .tile-footer-row {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-height: 7px;
-      padding-bottom: 1px;
+      justify-content: space-between;
+      padding: 0 2px 1px;
+      min-height: 14px;
     }
 
-    .dot {
-      width: 5px;
-      height: 5px;
+    .tile-bday {
+      font-size: 12px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .tile-dots {
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      margin-inline-start: auto;
+    }
+    .t-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
     }
-    html[data-style="gothic"] .day-cell.selected .dot {
-      background: #0a0a0c !important;
-    }
 
-    /* Prev / next whisper links right under the grid */
-    .month-foot {
+    .month-nav-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 7px 2px 0;
-      font-size: 11.5px;
-      color: var(--ink-soft);
+      padding: 6px 2px 2px;
     }
-    .month-foot button {
+    .nav-text {
       border: 0;
       background: transparent;
-      color: var(--ink-soft);
+      color: var(--ivory-soft);
       font-family: inherit;
       font-size: 12px;
       cursor: pointer;
     }
-    .month-foot button:hover { color: var(--ink); }
+    .nav-text:hover { color: var(--ivory); }
 
     /* ======================================================================
-       EDITORIAL FILTER & SELECTED DAY ENTRIES (NO generic SaaS cards)
+       VIEW 2: DAILY VIEW & MOOD STITCH
        ====================================================================== */
-    .entries-section {
-      position: relative;
-      z-index: 3;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 6px;
-      border-top: 1px solid var(--rule);
-    }
-
-    .day-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .day-main {
-      font-family: var(--font-display-fa);
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-    html[lang="en"] .day-main {
-      font-family: var(--font-en);
-      font-style: italic;
-      font-size: 22px;
-    }
-
-    .day-alt {
-      font-size: 11.5px;
-      color: var(--ink-soft);
-    }
-
-    .cat-links {
-      display: flex;
+    .date-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 4px 0 12px;
       align-items: center;
-      gap: 11px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 3px;
     }
-    .cat-links::-webkit-scrollbar { display: none; }
 
-    .cat-link {
-      border: 0;
+    .strip-day {
+      border: 1px solid transparent;
       background: transparent;
-      color: var(--ink-soft);
+      color: var(--ivory-soft);
       font-family: inherit;
-      font-size: 12px;
-      white-space: nowrap;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 1px 0;
-      border-bottom: 1.5px solid transparent;
-    }
-    .cat-link .c-dot { width: 6px; height: 6px; border-radius: 50%; }
-    .cat-link.active {
-      color: var(--ink);
-      font-weight: 700;
-      border-bottom-color: var(--rule-strong);
-    }
-
-    .entry-list {
+      padding: 6px 2px;
+      border-radius: 50%;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .strip-day .sd-w { font-size: 10px; opacity: 0.8; }
+    .strip-day .sd-n {
+      font-family: var(--font-fa-disp);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    html[lang="en"] .strip-day .sd-n { font-family: var(--font-en); }
+    .strip-day.active {
+      color: var(--ivory);
+      border: 1.5px dashed var(--gold);
+      background: rgba(214, 190, 138, 0.12);
+      box-shadow: 0 0 0 3px rgba(230, 218, 192, 0.12);
+      aspect-ratio: 1;
     }
 
-    .entry-row {
+    /* Framed parchment card for Daily View */
+    .parchment-frame {
+      position: relative;
+      background: var(--parchment);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 12px;
+      border: 1px solid #d5c7a8;
+      box-shadow:
+        0 0 0 3px var(--bg),
+        0 0 0 4px rgba(230, 218, 192, 0.45),
+        inset 0 0 18px rgba(105, 88, 60, 0.12);
+      margin-bottom: 14px;
+    }
+
+    .daily-sketch-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #faf5ea;
+      border: 1px dashed rgba(105, 88, 60, 0.35);
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .daily-sketch-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .sketch-placeholder {
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 13px;
+      padding: 12px;
+    }
+
+    .daily-events-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .d-ev {
       display: flex;
       align-items: flex-start;
-      gap: 9px;
-      padding: 9px 2px;
-      border-bottom: 1px dashed var(--ink-faint);
-    }
-    .entry-row:last-child { border-bottom: 0; }
-
-    .entry-mark {
-      width: 3px;
-      align-self: stretch;
-      min-height: 18px;
-      border-radius: 99px;
-      flex-shrink: 0;
-      margin-top: 3px;
-    }
-
-    .entry-body { flex: 1; min-width: 0; }
-
-    .entry-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
       gap: 8px;
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: rgba(105, 88, 60, 0.08);
+      border-inline-start: 3px solid var(--ink-soft);
     }
+    .d-ev-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .d-ev-meta { font-size: 11px; color: var(--ink-soft); }
 
-    .entry-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-
-    .entry-time {
-      font-size: 11.5px;
-      color: var(--ink-soft);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .entry-desc {
+    /* Mood Stitch Cord */
+    .section-label {
       font-size: 12.5px;
-      color: var(--ink-soft);
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-top: 2px;
-    }
-
-    .entry-meta {
-      margin-top: 3px;
+      font-weight: 600;
+      color: var(--ivory);
+      margin: 8px 2px 6px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--ink-soft);
+      gap: 6px;
     }
-
-    .del-link {
+    .mood-cord {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 999px;
+      border: 1px dashed var(--ivory-dim);
+      background: var(--bg-panel);
+      margin-bottom: 12px;
+    }
+    .mood-btn {
       border: 0;
       background: transparent;
-      color: var(--weekend);
+      color: var(--ivory-soft);
       font-family: inherit;
       font-size: 11px;
-      text-decoration: underline;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
       cursor: pointer;
     }
-
-    .empty-note {
-      padding: 16px 4px;
-      text-align: center;
-      font-family: var(--font-display-fa);
-      font-style: italic;
-      font-size: 14.5px;
-      color: var(--ink-soft);
+    .mood-btn .m-face {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--ivory-dim);
+      background: var(--face-bg);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      transition: all 0.16s ease;
+    }
+    .mood-btn.active { color: var(--ivory); font-weight: 700; }
+    .mood-btn.active .m-face {
+      border-color: var(--gold);
+      background: rgba(214, 190, 138, 0.22);
+      box-shadow: 0 0 10px rgba(214, 190, 138, 0.35);
+      transform: scale(1.08);
     }
 
-    .search-line {
+    .journal-note {
       width: 100%;
-      border: 0;
-      border-bottom: 1px solid var(--rule);
-      background: transparent;
-      color: var(--ink);
+      min-height: 68px;
+      background: var(--bg-panel);
+      color: var(--ivory);
+      border: 1px dashed var(--ivory-dim);
+      border-radius: 8px;
+      padding: 9px 11px;
       font-family: inherit;
-      font-size: 13.5px;
-      padding: 6px 2px;
+      font-size: 13px;
       outline: none;
-      margin-bottom: 6px;
+      resize: vertical;
     }
 
     /* ======================================================================
-       SIGNATURE EYE + KOI LOGO — tiny low-res corner stamp
+       VIEW 3: INTERACTIVE LACE SKETCHPAD CANVAS
        ====================================================================== */
-    .colophon {
-      position: relative;
-      z-index: 3;
-      direction: ltr;
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-start;
-      padding: 10px 2px 0;
-      margin-top: auto;
+    .canvas-wrap {
+      background: var(--parchment);
+      border-radius: 8px;
+      border: 1px solid #d5c7a8;
+      box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--ivory-dim);
+      overflow: hidden;
+      margin-bottom: 10px;
+      touch-action: none;
     }
-
-    .colophon img {
-      width: 56px;
-      height: auto;
+    #sketchCanvas {
       display: block;
-      user-select: none;
-      pointer-events: none;
-      transition: filter 0.3s ease, opacity 0.3s ease;
+      width: 100%;
+      height: 310px;
+      cursor: crosshair;
+      touch-action: none;
     }
 
-    html[data-style="paper"] .colophon img {
-      mix-blend-mode: multiply;
-      opacity: 0.78;
+    .canvas-tools {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
     }
-
-    html[data-style="gothic"] .colophon img {
-      filter: invert(0.9) sepia(0.24) saturate(0.85) brightness(0.94);
-      opacity: 0.82;
-    }
-
-    /* Admin FAB */
-    .fab {
-      position: fixed;
-      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-      inset-inline-end: 16px;
-      display: none;
+    .tool-btn {
+      border: 1px dashed var(--ivory-dim);
+      background: var(--bg-panel);
+      color: var(--ivory-soft);
+      font-family: inherit;
+      font-size: 10.5px;
+      padding: 7px 2px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      width: 46px;
-      height: 46px;
-      border: 1px solid var(--rule-strong);
-      border-radius: 50%;
-      background: var(--accent-ink);
-      color: var(--accent-fg);
-      font-size: 24px;
-      line-height: 1;
+      gap: 2px;
       cursor: pointer;
-      z-index: 30;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     }
-    .fab.show { display: grid; }
+    .tool-btn .ti { font-size: 16px; line-height: 1.1; }
+    .tool-btn.active {
+      border-color: var(--gold);
+      color: var(--ivory);
+      background: rgba(214, 190, 138, 0.16);
+    }
 
-    /* Modal */
-    .modal-backdrop {
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .swatches { display: flex; gap: 7px; align-items: center; }
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--ivory-dim);
+      cursor: pointer;
+    }
+    .swatch.active { border-color: var(--gold); transform: scale(1.14); }
+
+    .btn-gold {
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: var(--btn-fg);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn-outline {
+      border: 1px dashed var(--ivory-dim);
+      background: transparent;
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* ======================================================================
+       VIEW 4: YEARLY TAPESTRY (12-Month Grid + Memory Insights)
+       ====================================================================== */
+    .tapestry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mini-m-card {
+      border: 1px dashed var(--ivory-dim);
+      background: var(--bg-panel);
+      border-radius: 5px;
+      padding: 5px 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .mini-m-card:hover { border-color: var(--gold); }
+    .mini-m-name {
+      text-align: center;
+      font-family: var(--font-fa-disp);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ivory);
+      margin-bottom: 3px;
+    }
+    html[lang="en"] .mini-m-name { font-family: var(--font-en); font-style: italic; font-size: 13px; }
+    .mini-m-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+    }
+    .mini-d {
+      font-size: 7.2px;
+      line-height: 1.45;
+      text-align: center;
+      background: rgba(244, 236, 220, 0.88);
+      color: var(--ink);
+      border-radius: 1px;
+    }
+    .mini-d.blank { background: transparent; }
+    .mini-d.has-ev { background: var(--gold); font-weight: 700; }
+    .mini-d.has-bday { background: #e8a7b6; font-weight: 700; }
+    .mini-d.is-today { outline: 1px solid #fff; z-index: 1; }
+
+    .insights-box {
+      border: 1px dashed var(--ivory-dim);
+      background: var(--bg-panel);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .insights-title {
+      font-family: var(--font-fa-disp);
+      font-size: 16px;
+      color: var(--ivory);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ins-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ins-ico {
+      font-size: 19px;
+      width: 30px;
+      text-align: center;
+    }
+    .ins-val { font-size: 15px; font-weight: 700; color: var(--ivory); line-height: 1.1; }
+    .ins-lbl { font-size: 10.5px; color: var(--ivory-soft); }
+
+    /* ======================================================================
+       VIEW 5: COMMUNITY FEED (Upcoming shared events & birthdays)
+       ====================================================================== */
+    .search-input {
+      width: 100%;
+      border: 1px dashed var(--ivory-dim);
+      background: var(--bg-panel);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .cat-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      border: 1px dashed var(--ivory-dim);
+      background: transparent;
+      color: var(--ivory-soft);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-chip.active {
+      border-color: var(--gold);
+      background: rgba(214, 190, 138, 0.16);
+      color: var(--ivory);
+      font-weight: 700;
+    }
+
+    .comm-card {
+      background: var(--bg-panel);
+      border: 1px dashed var(--ivory-dim);
+      border-inline-start: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+    .comm-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .comm-title { font-size: 14px; font-weight: 700; color: var(--ivory); }
+    .comm-date { font-size: 11px; color: var(--gold); white-space: nowrap; }
+    .comm-desc { font-size: 12px; color: var(--ivory-soft); margin-top: 3px; white-space: pre-wrap; }
+    .comm-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 10.5px; color: var(--ivory-soft); }
+    .del-link { border: 0; background: transparent; color: #e28d9e; font-family: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; }
+
+    /* Logo hidden for now */
+    .logo-corner { display: none; }
+
+    /* ======================================================================
+       5-TAB ANTIQUE LACE BOTTOM NAVIGATION
+       ====================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-top: 1px dashed var(--ivory-dim);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+    }
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ivory-soft);
+      font-family: inherit;
+      font-size: 10px;
+      padding: 5px 2px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-tab svg { width: 19px; height: 19px; }
+    .nav-tab.active {
+      color: var(--ivory);
+      border: 1px dashed var(--gold);
+      background: rgba(214, 190, 138, 0.12);
+    }
+
+    /* Modal Sheets (Settings & Admin Add Event) */
+    .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(8, 8, 10, 0.62);
+      background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       padding: 10px;
     }
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
+    .backdrop.open { display: flex; }
+    .sheet-modal {
       width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--rule-strong);
-      border-radius: 10px;
-      padding: 18px 16px;
-      max-height: 90dvh;
+      max-width: 430px;
+      background: var(--modal-bg);
+      color: var(--ivory);
+      border: 1px dashed var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      max-height: 88dvh;
       overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
     }
-
-    .modal h2 {
-      font-family: var(--font-display-fa);
-      font-size: 21px;
+    .sheet-modal h2 {
+      font-family: var(--font-fa-disp);
+      font-size: 20px;
       margin-bottom: 12px;
+      text-align: center;
     }
-
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 1px dashed var(--ivory-faint);
+      font-size: 13px;
+    }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 3px; }
+    .field label { display: block; font-size: 11.5px; color: var(--ivory-soft); margin-bottom: 3px; }
     .field input, .field select, .field textarea {
       width: 100%;
-      border: 1px solid var(--rule);
-      background: var(--surface-alt);
-      color: var(--ink);
+      border: 1px dashed var(--ivory-dim);
+      background: var(--input-bg);
+      color: var(--ivory);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       padding: 8px 10px;
-      border-radius: 6px;
+      border-radius: 8px;
       outline: none;
     }
-    .field textarea { min-height: 70px; resize: vertical; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn-primary {
-      flex: 1; border: 0; background: var(--accent-ink); color: var(--accent-fg);
-      font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 9px; border-radius: 6px; cursor: pointer;
-    }
-    .btn-secondary {
-      border: 1px solid var(--rule); background: transparent; color: var(--ink);
-      font-family: inherit; font-size: 13.5px; padding: 9px 14px; border-radius: 6px; cursor: pointer;
-    }
 
     .toast {
-      position: fixed; top: 12px; left: 50%; transform: translateX(-50%) translateY(-70px);
-      background: var(--accent-ink); color: var(--accent-fg); font-size: 12.5px;
-      padding: 6px 14px; border-radius: 999px; transition: transform 0.2s ease; z-index: 99; pointer-events: none;
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-70px);
+      background: var(--gold);
+      color: var(--btn-fg);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      transition: transform 0.2s ease;
+      z-index: 99;
+      pointer-events: none;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
+    .empty-msg {
+      text-align: center;
+      color: var(--ivory-soft);
+      font-size: 13px;
+      padding: 18px 8px;
+      font-style: italic;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <!-- Paper binding stitch dots -->
-    <div class="binding-holes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-
-    <!-- Gothic lace filigree border & corner ornaments -->
-    <div class="lace-border"></div>
-    <svg class="corner tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-      <path d="M2 22 L2 8 Q2 2 8 2 L22 2" /><circle cx="7.5" cy="7.5" r="1.8" fill="currentColor" />
-    </svg>
-    <svg class="corner tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-      <path d="M2 22 L2 8 Q2 2 8 2 L22 2" /><circle cx="7.5" cy="7.5" r="1.8" fill="currentColor" />
-    </svg>
-    <svg class="corner bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-      <path d="M2 22 L2 8 Q2 2 8 2 L22 2" /><circle cx="7.5" cy="7.5" r="1.8" fill="currentColor" />
-    </svg>
-    <svg class="corner br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-      <path d="M2 22 L2 8 Q2 2 8 2 L22 2" /><circle cx="7.5" cy="7.5" r="1.8" fill="currentColor" />
-    </svg>
-
-    <!-- Quiet utility strip: no brand text, no clunky style labels -->
-    <header class="util-bar">
-      <div class="util-group">
-        <button id="tabCal" class="quiet-btn active" type="button">تقویم</button>
-        <button id="tabAgenda" class="quiet-btn" type="button">پیش‌رو</button>
+  <main class="app">
+    <!-- HEADER -->
+    <header class="top-head">
+      <button id="btnHeadPrev" class="head-btn" type="button" aria-label="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <div class="head-center">
+        <span class="flourish">❧</span>
+        <div class="head-title" id="headTitle">—</div>
+        <span class="flourish">☙</span>
       </div>
-      <div class="util-group">
-        <button id="btnToday" class="quiet-btn" type="button">امروز</button>
-        <button id="btnCalMode" class="quiet-btn" type="button" title="Toggle Jalali / Gregorian">میلادی</button>
-        <button id="btnStyleIcon" class="icon-toggle" type="button" aria-label="Switch style"></button>
-      </div>
+      <button id="btnSettings" class="head-btn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      </button>
     </header>
 
-    <!-- Calendar View with TRUE 3D Page-Flip -->
-    <section id="viewCal">
+    <div class="lace-divider"></div>
+
+    <!-- ============ VIEW 1: MONTHLY ILLUSTRATED TILES ============ -->
+    <section id="viewMonth">
+      <div class="pill-row">
+        <button id="pillOverview" class="lace-pill" type="button">نمای سالانه</button>
+        <button id="pillSearch" class="lace-pill" type="button">جستجو</button>
+        <button id="pillAdd" class="lace-pill" type="button">+ طراحی</button>
+      </div>
+
       <div class="flip-viewport" id="flipViewport">
-        <div class="page-sheet" id="pageSheet">
-          <div class="month-head">
-            <button id="btnPrev" class="arrow-btn" type="button" aria-label="Previous month">›</button>
-            <div class="month-center">
-              <div class="month-title" id="calTitle">—</div>
-              <div class="month-sub" id="calSub">—</div>
-            </div>
-            <button id="btnNext" class="arrow-btn" type="button" aria-label="Next month">‹</button>
-          </div>
-
+        <div class="month-sheet" id="monthSheet">
           <div class="weekdays" id="weekdays"></div>
-          <div class="days-grid" id="daysGrid"></div>
+          <div class="tiles-grid" id="tilesGrid"></div>
+        </div>
+      </div>
 
-          <div class="month-foot">
-            <button id="miniPrev" type="button">—</button>
-            <button id="miniNext" type="button">—</button>
+      <div class="lace-divider flip"></div>
+      <div class="month-nav-row">
+        <button id="navPrevMonth" class="nav-text" type="button">‹ ماه قبل</button>
+        <button id="navToday" class="nav-text" type="button">امروز</button>
+        <button id="navNextMonth" class="nav-text" type="button">ماه بعد ›</button>
+      </div>
+    </section>
+
+    <!-- ============ VIEW 2: DAILY VIEW & MOOD STITCH ============ -->
+    <section id="viewDaily" class="hidden">
+      <div class="date-strip" id="dateStrip"></div>
+
+      <div class="parchment-frame">
+        <div class="daily-sketch-box" id="dailySketchBox">
+          <div class="sketch-placeholder" id="sketchPlaceholder">برای کشیدن طرح این روز لمس کنید ✎</div>
+          <img id="dailySketchImg" class="hidden" alt="" />
+        </div>
+        <div class="daily-events-list" id="dailyEventsList"></div>
+      </div>
+
+      <div class="section-label">حال‌وهوای جمعی امروز (Mood Stitch) ❧</div>
+      <div class="mood-cord" id="moodCord"></div>
+      <div id="moodSummary" style="text-align:center;font-size:11px;color:var(--ivory-soft);margin-top:-6px;"></div>
+    </section>
+
+    <!-- ============ VIEW 3: SHARED OFFICIAL SKETCHPAD (ADMIN PUBLISH) ============ -->
+    <section id="viewCanvas" class="hidden">
+      <div id="canvasAdminNote" style="text-align:center;font-size:11.5px;color:var(--ivory-soft);margin-bottom:8px;"></div>
+      <div class="canvas-wrap">
+        <canvas id="sketchCanvas" width="480" height="390"></canvas>
+      </div>
+
+      <div id="canvasControlsWrap">
+        <div class="canvas-tools" id="canvasTools">
+          <button type="button" class="tool-btn active" data-tool="pen"><span class="ti">✒️</span><span>جوهر</span></button>
+          <button type="button" class="tool-btn" data-tool="charcoal"><span class="ti">🖍️</span><span>زغال</span></button>
+          <button type="button" class="tool-btn" data-tool="brush"><span class="ti">🖌️</span><span>قلم‌مو</span></button>
+          <button type="button" class="tool-btn" data-tool="eraser"><span class="ti">🧽</span><span>پاک‌کن</span></button>
+          <button type="button" class="tool-btn" id="btnUndo"><span class="ti">↩️</span><span>بازگشت</span></button>
+        </div>
+
+        <div class="swatch-row">
+          <div class="swatches" id="swatchBar">
+            <button type="button" class="swatch active" data-color="#221e19" style="background:#221e19"></button>
+            <button type="button" class="swatch" data-color="#6e5a44" style="background:#6e5a44"></button>
+            <button type="button" class="swatch" data-color="#9e3a31" style="background:#9e3a31"></button>
+            <button type="button" class="swatch" data-color="#3b6a9e" style="background:#3b6a9e"></button>
+            <button type="button" class="swatch" data-color="#3b7a62" style="background:#3b7a62"></button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-outline" id="btnClearCanvas">پاک</button>
+            <button type="button" class="btn-gold" id="btnSaveCanvas">انتشار برای همه</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Entries / Selected Day OR Agenda -->
-    <section class="entries-section" id="entriesSection">
-      <div id="dayHeadWrap" class="day-header">
-        <div class="day-main" id="selDateMain">—</div>
-        <div class="day-alt" id="selDateAlt">—</div>
+    <!-- ============ VIEW 4: YEARLY TAPESTRY & INSIGHTS ============ -->
+    <section id="viewYear" class="hidden">
+      <div class="tapestry-grid" id="tapestryGrid"></div>
+      <div class="insights-box">
+        <div class="insights-title" id="insTitle">گزارش سال</div>
+        <div class="insights-grid" id="insightsGrid"></div>
       </div>
-      <input id="searchInput" class="search-line hidden" type="search" placeholder="جستجو..." />
-      <div class="cat-links" id="filterBar"></div>
-      <div class="entry-list" id="entryList"></div>
     </section>
 
-    <!-- Signature Eye + Koi Logo corner stamp (8.9 KB low-res WebP) -->
-    <footer class="colophon">
-      <img src="./logo.webp" alt="" width="56" height="45" loading="eager" decoding="async" />
-    </footer>
+    <!-- ============ VIEW 5: COMMUNITY FEED ============ -->
+    <section id="viewCommunity" class="hidden">
+      <input id="searchInput" class="search-input" type="search" placeholder="جستجو در رویدادها و تولدها..." />
+      <div class="cat-strip" id="catStrip"></div>
+      <div id="adminAddBar" style="margin-bottom:8px;">
+        <button id="btnAdminNew" class="btn-gold" style="width:100%;" type="button">+ درخواست رویداد یا تولد جدید</button>
+      </div>
+      <div id="communityList"></div>
+    </section>
+
+    <!-- Logo temporarily removed -->
   </main>
 
-  <!-- Admin FAB (+) -->
-  <button id="fabAdd" class="fab" type="button" aria-label="Add event">+</button>
+  <!-- 5-TAB ANTIQUE LACE BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button type="button" class="nav-tab active" data-view="month">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+      <span>ماه</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="daily">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>روزانه</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="canvas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+      <span>بوم</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="year">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>سالانه</span>
+    </button>
+    <button type="button" class="nav-tab" data-view="community">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>جمع</span>
+    </button>
+  </nav>
 
-  <!-- Admin Event Modal -->
-  <div id="eventModal" class="modal-backdrop">
-    <div class="modal">
-      <h2 id="modalTitle">رویداد جدید</h2>
+  <!-- SETTINGS SHEET (Telegram Login + Theme + Calendar + PWA + Notifications) -->
+  <div id="settingsModal" class="backdrop">
+    <div class="sheet-modal">
+      <h2>تنظیمات و حساب کاربری</h2>
+      <div class="set-row">
+        <span id="authStatusLabel">حساب تلگرام: وارد نشده</span>
+        <button id="btnAuthAction" class="btn-gold" type="button">ورود با تلگرام</button>
+      </div>
+      <div class="set-row">
+        <span>تم رنگی (روز / شب)</span>
+        <button id="btnToggleTheme" class="btn-outline" type="button">روز (پاستلی)</button>
+      </div>
+      <div class="set-row">
+        <span>نوع تقویم</span>
+        <button id="btnToggleCal" class="btn-outline" type="button">شمسی ↔ میلادی</button>
+      </div>
+      <div class="set-row">
+        <span>نصب روی صفحه موبایل (PWA)</span>
+        <button id="btnInstallPwa" class="btn-gold" type="button">نصب وب‌اپ</button>
+      </div>
+      <div id="iosHint" class="hidden" style="font-size:11.5px;color:var(--ivory-soft);padding:6px 4px;border-bottom:1px dashed var(--ivory-faint);">
+        در آیفون (Safari): دکمه Share را بزنید و گزینه <b>Add to Home Screen</b> را انتخاب کنید.
+      </div>
+      <div class="set-row">
+        <span>دسترسی نوتیفیکیشن</span>
+        <button id="btnNotifPerm" class="btn-outline" type="button">فعال‌سازی</button>
+      </div>
+      <div class="set-row">
+        <span>تست اعلان همین الان</span>
+        <button id="btnTestNotif" class="btn-outline" type="button">ارسال تست</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCloseSettings" class="btn-outline" style="width:100%;" type="button">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN ADD EVENT / BIRTHDAY MODAL -->
+  <div id="eventModal" class="backdrop">
+    <div class="sheet-modal">
+      <h2>افزودن رویداد / تولد</h2>
       <form id="eventForm">
         <div class="field">
           <label for="fTitle">عنوان *</label>
@@ -891,14 +1134,38 @@
           </select>
         </div>
         <div class="field">
+          <label for="fLink">لینک پیام مرتبط در کانال/گروه (اختیاری)</label>
+          <input id="fLink" type="url" dir="ltr" placeholder="https://t.me/channel/123" />
+        </div>
+        <div class="field">
           <label for="fDesc">توضیحات</label>
           <textarea id="fDesc" maxlength="1000"></textarea>
         </div>
+        <div id="submitHint" style="font-size:11px;color:var(--ivory-soft);margin-bottom:6px;text-align:center;">
+          پس از تایید ادمین، این رویداد روی تقویم همه نمایش داده می‌شود.
+        </div>
         <div class="modal-actions">
-          <button class="btn-secondary" id="btnCancelModal" type="button">انصراف</button>
-          <button class="btn-primary" id="btnSaveEvent" type="submit">ثبت</button>
+          <button id="btnCancelEvent" class="btn-outline" type="button">انصراف</button>
+          <button class="btn-gold" id="btnSubmitEvent" style="flex:1;" type="submit">ارسال درخواست</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- TELEGRAM BOT LOGIN MODAL -->
+  <div id="loginModal" class="backdrop">
+    <div class="sheet-modal" style="text-align:center;">
+      <h2>ورود با تلگرام</h2>
+      <p style="font-size:13px;color:var(--ivory-soft);margin-bottom:14px;line-height:1.6;">
+        برای ثبت درخواست رویداد، تولد یا رأی دادن در تقویم جمعی، باید هویت شما از طریق ربات تلگرام تایید شود.
+      </p>
+      <div id="loginWaiting" class="hidden" style="font-size:12.5px;color:var(--gold);margin-bottom:12px;">
+        در حال انتظار برای زدن دکمه Start در بات تلگرام...
+      </div>
+      <div class="modal-actions" style="flex-direction:column;">
+        <button id="btnStartBotLogin" class="btn-gold" style="width:100%;" type="button">ورود از طریق ربات @Stalendar_bot</button>
+        <button id="btnCancelLogin" class="btn-outline" style="width:100%;" type="button">بعداً</button>
+      </div>
     </div>
   </div>
 
@@ -910,24 +1177,27 @@
     const EVENTS_API_URL = `${SUPABASE_URL}/functions/v1/events-api`;
 
     const CATEGORIES = {
-      event:    { fa: 'رویداد',  en: 'Event',    color: '#3b6a9e' },
-      birthday: { fa: '🎂 تولد', en: 'Birthday', color: '#b5506e' },
-      meeting:  { fa: 'جلسه',    en: 'Meeting',  color: '#6d548e' },
-      occasion: { fa: 'مناسبت',  en: 'Occasion', color: '#3b7a62' },
-      urgent:   { fa: 'فوری',    en: 'Urgent',   color: '#9e3a31' },
-      notice:   { fa: 'اطلاعیه', en: 'Notice',   color: '#a87630' },
+      event:    { fa: 'رویداد',  en: 'Event',    color: '#5a8bbd' },
+      birthday: { fa: '🎂 تولد', en: 'Birthday', color: '#c46881' },
+      meeting:  { fa: 'جلسه',    en: 'Meeting',  color: '#8f72b5' },
+      occasion: { fa: 'مناسبت',  en: 'Occasion', color: '#539e7e' },
+      urgent:   { fa: 'فوری',    en: 'Urgent',   color: '#c95c52' },
+      notice:   { fa: 'اطلاعیه', en: 'Notice',   color: '#cf9b48' },
     };
+
+    const MOODS = [
+      { id: 'happy',    fa: 'شاد',         en: 'Happy',    ico: '😊' },
+      { id: 'calm',     fa: 'آرام',        en: 'Calm',     ico: '😌' },
+      { id: 'inspired', fa: 'الهام‌گرفته', en: 'Inspired', ico: '🤩' },
+      { id: 'tired',    fa: 'خسته',        en: 'Tired',    ico: '😔' },
+    ];
 
     const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
     const G_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const J_WEEKDAYS = ['ش','ی','د','س','چ','پ','ج'];
-    const G_WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const J_WD = ['ش','ی','د','س','چ','پ','ج'];
+    const G_WD = ['S','M','T','W','T','F','S'];
 
-    // Icons for the discreet style toggle (no words!)
-    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`;
-    const ICON_PAGE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>`;
-
-    // Exact Jalaali <-> Gregorian integer conversion
+    // Exact Jalaali <-> Gregorian conversion
     const div = (a, b) => ~~(a / b);
     const mod = (a, b) => a - ~~(a / b) * b;
     function jalCal(jy) {
@@ -978,8 +1248,26 @@
     const gMonthLen = (gy, gm) => new Date(gy, gm, 0).getDate();
     const toISO = (gy, gm, gd) => `${gy}-${String(gm).padStart(2,'0')}-${String(gd).padStart(2,'0')}`;
     const parseISO = (iso) => { const [gy, gm, gd] = iso.split('-').map(Number); return { gy, gm, gd }; };
+    const addDaysISO = (iso, delta) => {
+      const p = parseISO(iso);
+      const d = new Date(p.gy, p.gm - 1, p.gd + delta);
+      return toISO(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    };
     const faNum = (v) => String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // Anonymous voter ID (1 vote per member/device per day, changeable)
+    function getVoterId() {
+      let id = localStorage.getItem('ld_voter_id');
+      if (!id) {
+        id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('v-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+        localStorage.setItem('ld_voter_id', id);
+      }
+      return id;
+    }
+
+    const loadMap = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
+    const saveMap = (k, obj) => { try { localStorage.setItem(k, JSON.stringify(obj)); } catch {} };
 
     const now = new Date();
     const todayISO = toISO(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -988,384 +1276,412 @@
     if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
 
     const state = {
-      style: localStorage.getItem('cc_style') || 'paper',
+      theme: localStorage.getItem('cc_theme') || 'day', // 'day' (pastel #d6dec9) | 'night'
       mode: localStorage.getItem('cc_mode') || 'jalali',
-      view: 'cal',
-      filter: 'all',
+      view: 'month',
+      filter: localStorage.getItem('cc_filter') || 'all',
       search: '',
       selectedISO: todayISO,
-      jYear: todayJ.jy,
-      jMonth: todayJ.jm,
-      gYear: now.getFullYear(),
-      gMonth: now.getMonth() + 1,
+      jYear: todayJ.jy, jMonth: todayJ.jm,
+      gYear: now.getFullYear(), gMonth: now.getMonth() + 1,
       cache: new Map(),
-      yearly: null,
-      yearlyTs: 0,
+      yearly: null, yearlyTs: 0,
       events: [],
+      yearEvents: [],
       upcoming: [],
+      sketches: {},       // SHARED from Supabase day_sketches
+      moodCounts: {},     // SHARED from Supabase day_moods: iso -> { happy, calm, inspired, tired }
+      myMoodVotes: loadMap('ld_my_moods'),
+      sessionToken: localStorage.getItem('cc_session_token') || '',
+      user: loadMap('cc_user').id ? loadMap('cc_user') : null,
       isAdmin: false,
+      swReg: null,
+      deferredPrompt: null,
     };
 
-    const CACHE_TTL_MS = 60_000;
-
-    function applyStyle() {
-      document.documentElement.setAttribute('data-style', state.style);
-      document.getElementById('btnStyleIcon').innerHTML = state.style === 'paper' ? ICON_MOON : ICON_PAGE;
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const btn = document.getElementById('btnToggleTheme');
+      if (btn) btn.textContent = state.theme === 'day' ? 'روز (پاستلی)' : 'شب (توری کلاسیک)';
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = state.style === 'gothic' ? '#070709' : '#f3ede0';
+      if (meta) meta.content = state.theme === 'day' ? '#f7f5f0' : '#13110e';
     }
 
-    function applyLocale() {
-      const isJ = state.mode === 'jalali';
-      document.documentElement.dir = isJ ? 'rtl' : 'ltr';
-      document.documentElement.lang = isJ ? 'fa' : 'en';
-      document.title = isJ ? 'تقویم' : 'Calendar';
-      document.getElementById('tabCal').textContent = isJ ? 'تقویم' : 'Calendar';
-      document.getElementById('tabAgenda').textContent = isJ ? 'پیش‌رو' : 'Upcoming';
-      document.getElementById('btnToday').textContent = isJ ? 'امروز' : 'Today';
-      document.getElementById('btnCalMode').textContent = isJ ? 'میلادی' : 'شمسی';
-      document.getElementById('searchInput').placeholder = isJ ? 'جستجو...' : 'Search...';
-      document.getElementById('btnPrev').textContent = isJ ? '›' : '‹';
-      document.getElementById('btnNext').textContent = isJ ? '‹' : '›';
+    function authHeaders(extra = {}) {
+      const h = { ...extra };
+      if (tg && tg.initData) h['X-Telegram-Init-Data'] = tg.initData;
+      if (state.sessionToken) h['X-Session-Token'] = state.sessionToken;
+      return h;
     }
 
-    let toastTimer;
+    function isLoggedIn() {
+      return Boolean((tg && tg.initData) || (state.sessionToken && state.user));
+    }
+
+    function updateAuthUI() {
+      const lbl = document.getElementById('authStatusLabel');
+      const btn = document.getElementById('btnAuthAction');
+      if (state.user) {
+        lbl.textContent = `وارد شده: ${state.user.first_name}${state.user.username ? ' (@' + state.user.username + ')' : ''}`;
+        btn.textContent = 'خروج';
+      } else {
+        lbl.textContent = 'حساب تلگرام: وارد نشده';
+        btn.textContent = 'ورود با تلگرام';
+      }
+      if (state.isAdmin) {
+        document.getElementById('btnAdminNew').textContent = '+ افزودن رویداد یا تولد جدید';
+        document.getElementById('btnSubmitEvent').textContent = 'ثبت و انتشار';
+        document.getElementById('submitHint').textContent = 'شما ادمین هستید: رویداد بلافاصله منتشر می‌شود.';
+        document.getElementById('pillAdd').textContent = state.mode === 'jalali' ? '+ رویداد' : '+ Event';
+      }
+    }
+
+    let loginPollTimer = null;
+    async function startBotLogin() {
+      const btn = document.getElementById('btnStartBotLogin');
+      const waitEl = document.getElementById('loginWaiting');
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${EVENTS_API_URL}?action=auth_start`, { method: 'POST' });
+        if (!res.ok) throw new Error();
+        const { token, botUrl } = await res.json();
+        window.open(botUrl, '_blank');
+        waitEl.classList.remove('hidden');
+        clearInterval(loginPollTimer);
+        let tries = 0;
+        loginPollTimer = setInterval(async () => {
+          tries++;
+          if (tries > 60) { clearInterval(loginPollTimer); btn.disabled = false; return; }
+          try {
+            const cRes = await fetch(`${EVENTS_API_URL}?action=auth_check&token=${encodeURIComponent(token)}`);
+            const data = await cRes.json();
+            if (data.status === 'verified' && data.sessionToken) {
+              clearInterval(loginPollTimer);
+              state.sessionToken = data.sessionToken;
+              state.user = data.user;
+              state.isAdmin = Boolean(data.isAdmin);
+              localStorage.setItem('cc_session_token', data.sessionToken);
+              saveMap('cc_user', data.user);
+              document.getElementById('loginModal').classList.remove('open');
+              waitEl.classList.add('hidden');
+              btn.disabled = false;
+              updateAuthUI();
+              toast(`خوش آمدید، ${data.user.first_name} ✅`);
+            }
+          } catch (_) {}
+        }, 2000);
+      } catch (_) {
+        btn.disabled = false;
+        toast('خطا در شروع ورود با تلگرام');
+      }
+    }
+
+    function requireLogin() {
+      if (isLoggedIn()) return true;
+      document.getElementById('loginModal').classList.add('open');
+      return false;
+    }
+
+    const CACHE_TTL = 60_000;
+
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
-    // REAL 2-LAYER PHYSICAL PAGE TURN:
-    // Clones the current rendered sheet, swings it over in 3D, revealing the new month underneath!
-    function performPageFlip(direction) {
-      const vp = document.getElementById('flipViewport');
-      const sheet = document.getElementById('pageSheet');
-      const prevOverlay = vp.querySelector('.page-flip-overlay');
-      if (prevOverlay) prevOverlay.remove();
-
-      const clone = sheet.cloneNode(true);
-      clone.removeAttribute('id');
-      clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-      clone.className = 'page-flip-overlay ' + (
-        state.mode === 'jalali'
-          ? (direction > 0 ? 'turn-right' : 'turn-left')
-          : (direction > 0 ? 'turn-left' : 'turn-right')
-      );
-      vp.appendChild(clone);
-
-      sheet.classList.remove('reveal');
-      void sheet.offsetWidth;
-      sheet.classList.add('reveal');
-
-      setTimeout(() => clone.remove(), 580);
-    }
-
-    async function fetchYearly(force = false) {
-      if (!force && state.yearly && Date.now() - state.yearlyTs < CACHE_TTL_MS) return state.yearly;
-      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name,is_yearly&is_yearly=eq.true`;
-      const res = await fetch(url, {
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    // PWA Service Worker + Install Prompt
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          state.swReg = reg;
+          maybeNotifyToday();
+        }).catch(() => {});
       });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredPrompt = e;
+    });
+
+    // Track permission in memory too for environments where file:// doesn't persist it
+    let notifGrantedFallback = false;
+
+    function updateNotifBtn() {
+      const btn = document.getElementById('btnNotifPerm');
+      if (location.protocol === 'file:') {
+        btn.textContent = 'نیازمند https/localhost';
+        return;
+      }
+      if (!('Notification' in window)) { btn.textContent = 'پشتیبانی نمی‌شود'; btn.disabled = true; return; }
+      if (Notification.permission === 'granted' || notifGrantedFallback) btn.textContent = 'فعال است ✅';
+      else if (Notification.permission === 'denied') btn.textContent = 'مسدود شده';
+      else btn.textContent = 'فعال‌سازی';
+    }
+
+    async function sendLocalNotification(title, body) {
+      if (!('Notification' in window)) return;
+      if (Notification.permission !== 'granted' && !notifGrantedFallback) return;
+      try {
+        if (state.swReg && state.swReg.showNotification) {
+          await state.swReg.showNotification(title, {
+            body,
+            icon: './icon-192.png',
+            badge: './icon-192.png',
+            tag: 'stalendar-daily',
+          });
+        } else {
+          new Notification(title, { body, icon: './icon-192.png' });
+        }
+      } catch (_) {
+        toast('مرورگر در حالت file:// نمایش اعلان را مسدود می‌کند — روی HTTPS یا localhost تست کنید');
+      }
+    }
+
+    function maybeNotifyToday() {
+      if (!('Notification' in window) || (Notification.permission !== 'granted' && !notifGrantedFallback)) return;
+      const lastDay = localStorage.getItem('ld_last_notif_day');
+      if (lastDay === todayISO) return;
+      const todays = state.events.filter(ev => ev.event_date === todayISO);
+      if (todays.length) {
+        localStorage.setItem('ld_last_notif_day', todayISO);
+        sendLocalNotification('رویدادهای امروز', todays.map(e => e.title).join(' • '));
+      }
+    }
+
+    // Check for admin broadcasts targeted at 'app' or 'both'
+    async function checkBroadcasts() {
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/broadcasts?select=id,body,created_at&channel=in.(app,both)&order=id.desc&limit=1`;
+        const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!rows || !rows.length) return;
+        const latest = rows[0];
+        const lastSeen = Number(localStorage.getItem('cc_last_bc_id') || '0');
+        if (latest.id > lastSeen) {
+          localStorage.setItem('cc_last_bc_id', String(latest.id));
+          toast(`📢 ${latest.body}`);
+          sendLocalNotification('اطلاعیه Stalendar', latest.body);
+        }
+      } catch (_) {}
+    }
+
+    // Data Fetching
+    async function fetchYearly(force = false) {
+      if (!force && state.yearly && Date.now() - state.yearlyTs < CACHE_TTL) return state.yearly;
+      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name,is_yearly,source_link&is_yearly=eq.true&status=eq.approved`;
+      const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
       if (!res.ok) return state.yearly || [];
       state.yearly = await res.json();
       state.yearlyTs = Date.now();
       return state.yearly;
     }
 
-    function mergeYearlyIntoRange(rows, yearly, fromISO, toISO) {
-      const seen = new Set(rows.map(r => r.id));
+    function mergeYearly(rows, yearly, fromISO, toISO) {
+      const seen = new Set(rows.map(r => `${r.id}:${r.event_date}`));
       const out = rows.slice();
-      const yStart = Number(fromISO.slice(0, 4));
-      const yEnd = Number(toISO.slice(0, 4));
+      const yStart = Number(fromISO.slice(0, 4)), yEnd = Number(toISO.slice(0, 4));
       for (const yv of yearly) {
         const mmdd = String(yv.event_date).slice(5);
         for (let y = yStart; y <= yEnd; y++) {
-          const projected = `${y}-${mmdd}`;
-          if (projected >= fromISO && projected <= toISO && !(seen.has(yv.id) && yv.event_date === projected)) {
-            out.push({ ...yv, event_date: projected });
+          const p = `${y}-${mmdd}`;
+          if (p >= fromISO && p <= toISO && !seen.has(`${yv.id}:${p}`)) {
+            out.push({ ...yv, event_date: p });
           }
         }
       }
       return out.sort((a, b) => a.event_date.localeCompare(b.event_date) || String(a.event_time || '99').localeCompare(String(b.event_time || '99')));
     }
 
-    async function fetchEventsRange(fromISO, toISO, force = false) {
+    async function fetchRange(fromISO, toISO, force = false) {
       const key = `${fromISO}:${toISO}`;
       const hit = state.cache.get(key);
-      if (!force && hit && Date.now() - hit.ts < CACHE_TTL_MS) return hit.rows;
-      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name,is_yearly&event_date=gte.${fromISO}&event_date=lte.${toISO}&order=event_date.asc,event_time.asc.nullslast`;
+      if (!force && hit && Date.now() - hit.ts < CACHE_TTL) return hit.rows;
+      const url = `${SUPABASE_URL}/rest/v1/events?select=id,title,description,event_date,event_time,category,color,created_by_name,is_yearly,source_link&status=eq.approved&event_date=gte.${fromISO}&event_date=lte.${toISO}&order=event_date.asc,event_time.asc.nullslast`;
       const [res, yearly] = await Promise.all([
         fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }),
         fetchYearly(force),
       ]);
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const baseRows = await res.json();
-      const rows = mergeYearlyIntoRange(baseRows, yearly, fromISO, toISO);
+      const base = await res.json();
+      const rows = mergeYearly(base, yearly, fromISO, toISO);
       state.cache.set(key, { ts: Date.now(), rows });
       return rows;
     }
 
-    function activeMonthBounds() {
+    function monthBounds() {
       if (state.mode === 'jalali') {
         const len = jMonthLen(state.jYear, state.jMonth);
         const s = toGregorian(state.jYear, state.jMonth, 1);
         const e = toGregorian(state.jYear, state.jMonth, len);
         return { from: toISO(s.gy, s.gm, s.gd), to: toISO(e.gy, e.gm, e.gd) };
-      } else {
-        const len = gMonthLen(state.gYear, state.gMonth);
-        return { from: toISO(state.gYear, state.gMonth, 1), to: toISO(state.gYear, state.gMonth, len) };
       }
+      const len = gMonthLen(state.gYear, state.gMonth);
+      return { from: toISO(state.gYear, state.gMonth, 1), to: toISO(state.gYear, state.gMonth, len) };
     }
 
-    async function loadMonth(force = false) {
-      // Immediately render structure (with cached events if any) so page-flip feels instantaneous!
-      renderCalendar();
-      renderEntries();
+    async function fetchSharedSketches(fromISO, toISO) {
+      const url = `${SUPABASE_URL}/rest/v1/day_sketches?select=event_date,image_data&event_date=gte.${fromISO}&event_date=lte.${toISO}`;
       try {
-        const { from, to } = activeMonthBounds();
-        state.events = await fetchEventsRange(from, to, force);
-        renderCalendar();
-        renderEntries();
-      } catch (_) {
-        toast(state.mode === 'jalali' ? 'خطا در دریافت رویدادها' : 'Load error');
-      }
-    }
-
-    async function loadUpcoming(force = false) {
-      try {
-        const dEnd = new Date(now.getTime() + 180 * 86400_000);
-        const to = toISO(dEnd.getFullYear(), dEnd.getMonth() + 1, dEnd.getDate());
-        state.upcoming = await fetchEventsRange(todayISO, to, force);
-        renderEntries();
-      } catch (_) {
-        toast(state.mode === 'jalali' ? 'خطا در بارگذاری' : 'Load error');
-      }
-    }
-
-    async function checkAdmin() {
-      if (!tg || !tg.initData) return;
-      try {
-        const res = await fetch(`${EVENTS_API_URL}?action=me`, { headers: { 'X-Telegram-Init-Data': tg.initData } });
+        const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
         if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.isAdmin) {
-          state.isAdmin = true;
-          document.getElementById('fabAdd').classList.add('show');
-          renderEntries();
-        }
+        const rows = await res.json();
+        for (const r of rows) state.sketches[r.event_date] = r.image_data;
       } catch (_) {}
     }
 
-    function renderFilters() {
-      const bar = document.getElementById('filterBar');
-      const isJ = state.mode === 'jalali';
-      let html = `<button type="button" class="cat-link ${state.filter === 'all' ? 'active' : ''}" data-cat="all">${isJ ? 'همه' : 'All'}</button>`;
-      for (const [k, v] of Object.entries(CATEGORIES)) {
-        html += `<button type="button" class="cat-link ${state.filter === k ? 'active' : ''}" data-cat="${k}">
-          <span class="c-dot" style="background:${v.color}"></span>${isJ ? v.fa : v.en}
-        </button>`;
-      }
-      bar.innerHTML = html;
-      bar.querySelectorAll('.cat-link').forEach(btn => {
-        btn.onclick = () => {
-          state.filter = btn.dataset.cat;
-          renderFilters();
-          renderCalendar();
-          renderEntries();
-        };
-      });
+    async function fetchMoodCountsForDate(iso) {
+      const url = `${SUPABASE_URL}/rest/v1/day_moods?select=mood&event_date=eq.${iso}`;
+      try {
+        const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!res.ok) return;
+        const rows = await res.json();
+        const counts = { happy: 0, calm: 0, inspired: 0, tired: 0 };
+        for (const r of rows) if (counts[r.mood] !== undefined) counts[r.mood]++;
+        state.moodCounts[iso] = counts;
+      } catch (_) {}
     }
 
-    function filterEvents(rows) {
-      return rows.filter(ev => {
-        if (state.filter !== 'all' && ev.category !== state.filter) return false;
-        if (state.view === 'agenda' && state.search.trim()) {
-          const q = state.search.trim().toLowerCase();
-          return (ev.title || '').toLowerCase().includes(q) || (ev.description || '').toLowerCase().includes(q);
-        }
-        return true;
-      });
+    async function loadMonth(force = false) {
+      updateHeader();
+      renderMonth();
+      try {
+        const { from, to } = monthBounds();
+        const [events] = await Promise.all([
+          fetchRange(from, to, force),
+          fetchSharedSketches(from, to),
+        ]);
+        state.events = events;
+        renderMonth();
+        if (state.view === 'daily') renderDaily();
+        maybeNotifyToday();
+      } catch (_) {
+        toast('خطا در دریافت رویدادها');
+      }
     }
 
-    const TODAY_RING_SVG = `<svg class="today-ring" viewBox="0 0 36 30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M19 3 C29 3, 34 9, 33 16 C32 23, 24 27, 15 26 C6 25, 2 19, 3 12 C4 6, 12 2, 22 4"/></svg>`;
-
-    function renderCalendar() {
-      const isJ = state.mode === 'jalali';
-      const titleEl = document.getElementById('calTitle');
-      const subEl = document.getElementById('calSub');
-      const wdEl = document.getElementById('weekdays');
-      const grid = document.getElementById('daysGrid');
-      const miniPrev = document.getElementById('miniPrev');
-      const miniNext = document.getElementById('miniNext');
-
-      const byDate = new Map();
-      for (const ev of filterEvents(state.events)) {
-        if (!byDate.has(ev.event_date)) byDate.set(ev.event_date, []);
-        byDate.get(ev.event_date).push(ev);
-      }
-
-      if (isJ) {
-        titleEl.textContent = `${J_MONTHS[state.jMonth - 1]} ${faNum(state.jYear)}`;
-        const len = jMonthLen(state.jYear, state.jMonth);
-        const gs = toGregorian(state.jYear, state.jMonth, 1);
-        const ge = toGregorian(state.jYear, state.jMonth, len);
-        subEl.textContent = gs.gm === ge.gm
-          ? `${G_MONTHS[gs.gm - 1]} ${gs.gy}`
-          : `${G_MONTHS[gs.gm - 1]} – ${G_MONTHS[ge.gm - 1]} ${ge.gy}`;
-        const pm = state.jMonth === 1 ? 12 : state.jMonth - 1;
-        const nm = state.jMonth === 12 ? 1 : state.jMonth + 1;
-        miniPrev.textContent = `‹ ${J_MONTHS[pm - 1]}`;
-        miniNext.textContent = `${J_MONTHS[nm - 1]} ›`;
-
-        wdEl.innerHTML = J_WEEKDAYS.map((d, i) => `<span class="${i === 6 ? 'wknd' : ''}">${d}</span>`).join('');
-        const firstDay = (new Date(gs.gy, gs.gm - 1, gs.gd).getDay() + 1) % 7;
-
-        let cells = '';
-        for (let i = 0; i < firstDay; i++) cells += `<div class="day-cell empty"></div>`;
-        for (let d = 1; d <= len; d++) {
-          const g = toGregorian(state.jYear, state.jMonth, d);
-          const iso = toISO(g.gy, g.gm, g.gd);
-          const isToday = iso === todayISO;
-          const isSel = iso === state.selectedISO;
-          const isWknd = (firstDay + d - 1) % 7 === 6;
-          const evs = byDate.get(iso) || [];
-          const dots = evs.slice(0, 3).map(e => `<span class="dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#3b6a9e'}"></span>`).join('');
-          cells += `<button type="button" class="day-cell ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
-            ${isToday ? TODAY_RING_SVG : ''}
-            <span class="num">${faNum(d)}</span>
-            <span class="cell-dots">${dots}</span>
-          </button>`;
-        }
-        const rem = (firstDay + len) % 7;
-        if (rem !== 0) for (let i = rem; i < 7; i++) cells += `<div class="day-cell empty"></div>`;
-        grid.innerHTML = cells;
+    async function loadYear(force = false) {
+      let from, to;
+      if (state.mode === 'jalali') {
+        const s = toGregorian(state.jYear, 1, 1);
+        const e = toGregorian(state.jYear, 12, jMonthLen(state.jYear, 12));
+        from = toISO(s.gy, s.gm, s.gd);
+        to = toISO(e.gy, e.gm, e.gd);
       } else {
-        titleEl.textContent = `${G_MONTHS[state.gMonth - 1]} ${state.gYear}`;
-        const len = gMonthLen(state.gYear, state.gMonth);
-        const js = toJalali(state.gYear, state.gMonth, 1);
-        const je = toJalali(state.gYear, state.gMonth, len);
-        subEl.textContent = js.jm === je.jm
-          ? `${J_MONTHS[js.jm - 1]} ${js.jy}`
-          : `${J_MONTHS[js.jm - 1]} – ${J_MONTHS[je.jm - 1]} ${je.jy}`;
-        const pm = state.gMonth === 1 ? 12 : state.gMonth - 1;
-        const nm = state.gMonth === 12 ? 1 : state.gMonth + 1;
-        miniPrev.textContent = `‹ ${G_MONTHS[pm - 1]}`;
-        miniNext.textContent = `${G_MONTHS[nm - 1]} ›`;
-
-        wdEl.innerHTML = G_WEEKDAYS.map((d, i) => `<span class="${i === 0 || i === 6 ? 'wknd' : ''}">${d}</span>`).join('');
-        const firstDay = new Date(state.gYear, state.gMonth - 1, 1).getDay();
-
-        let cells = '';
-        for (let i = 0; i < firstDay; i++) cells += `<div class="day-cell empty"></div>`;
-        for (let d = 1; d <= len; d++) {
-          const iso = toISO(state.gYear, state.gMonth, d);
-          const isToday = iso === todayISO;
-          const isSel = iso === state.selectedISO;
-          const dow = (firstDay + d - 1) % 7;
-          const isWknd = dow === 0 || dow === 6;
-          const evs = byDate.get(iso) || [];
-          const dots = evs.slice(0, 3).map(e => `<span class="dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#3b6a9e'}"></span>`).join('');
-          cells += `<button type="button" class="day-cell ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
-            ${isToday ? TODAY_RING_SVG : ''}
-            <span class="num">${d}</span>
-            <span class="cell-dots">${dots}</span>
-          </button>`;
-        }
-        const rem = (firstDay + len) % 7;
-        if (rem !== 0) for (let i = rem; i < 7; i++) cells += `<div class="day-cell empty"></div>`;
-        grid.innerHTML = cells;
+        from = `${state.gYear}-01-01`;
+        to = `${state.gYear}-12-31`;
       }
-
-      grid.querySelectorAll('.day-cell[data-iso]').forEach(btn => {
-        btn.onclick = () => {
-          state.selectedISO = btn.dataset.iso;
-          renderCalendar();
-          renderEntries();
-        };
-      });
+      try {
+        state.yearEvents = await fetchRange(from, to, force);
+      } catch (_) { state.yearEvents = []; }
+      renderYear();
     }
 
-    function formatDatePair(iso) {
-      const { gy, gm, gd } = parseISO(iso);
-      const j = toJalali(gy, gm, gd);
-      const jStr = `${faNum(j.jd)} ${J_MONTHS[j.jm - 1]} ${faNum(j.jy)}`;
-      const gStr = `${gd} ${G_MONTHS[gm - 1]} ${gy}`;
-      return state.mode === 'jalali' ? { main: jStr, alt: gStr } : { main: gStr, alt: jStr };
+    async function loadUpcoming(force = false) {
+      const end = new Date(now.getTime() + 180 * 86400_000);
+      try {
+        state.upcoming = await fetchRange(todayISO, toISO(end.getFullYear(), end.getMonth() + 1, end.getDate()), force);
+      } catch (_) { state.upcoming = []; }
+      renderCommunity();
     }
 
-    function renderEntries() {
-      const isJ = state.mode === 'jalali';
-      const el = document.getElementById('entryList');
-      const dayWrap = document.getElementById('dayHeadWrap');
-      const searchEl = document.getElementById('searchInput');
-
-      if (state.view === 'cal') {
-        dayWrap.classList.remove('hidden');
-        searchEl.classList.add('hidden');
-        const pair = formatDatePair(state.selectedISO);
-        document.getElementById('selDateMain').textContent = pair.main;
-        document.getElementById('selDateAlt').textContent = pair.alt;
-        const rows = filterEvents(state.events).filter(ev => ev.event_date === state.selectedISO);
-        if (!rows.length) {
-          el.innerHTML = `<div class="empty-note">${isJ ? 'این روز هنوز سفید است.' : 'A quiet page — no entries.'}</div>`;
+    async function checkAdmin() {
+      if (!isLoggedIn()) { updateAuthUI(); return; }
+      try {
+        const res = await fetch(`${EVENTS_API_URL}?action=me`, { headers: authHeaders() });
+        if (res.status === 401) {
+          // Expired/invalid saved session token
+          state.sessionToken = '';
+          state.user = null;
+          state.isAdmin = false;
+          localStorage.removeItem('cc_session_token');
+          localStorage.removeItem('cc_user');
+          updateAuthUI();
           return;
         }
-        el.innerHTML = rows.map(ev => rowHtml(ev, false)).join('');
-      } else {
-        dayWrap.classList.add('hidden');
-        searchEl.classList.remove('hidden');
-        const rows = filterEvents(state.upcoming);
-        if (!rows.length) {
-          el.innerHTML = `<div class="empty-note">${isJ ? 'رویداد پیش‌رویی ثبت نشده.' : 'No upcoming entries.'}</div>`;
-          return;
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.user) {
+          state.user = data.user;
+          saveMap('cc_user', data.user);
         }
-        el.innerHTML = rows.map(ev => rowHtml(ev, true)).join('');
-      }
-
-      el.querySelectorAll('.del-link').forEach(btn => {
-        btn.onclick = async () => {
-          const id = btn.dataset.del;
-          if (!confirm(isJ ? 'این رویداد حذف شود؟' : 'Delete this entry?')) return;
-          try {
-            const res = await fetch(`${EVENTS_API_URL}?id=${encodeURIComponent(id)}`, {
-              method: 'DELETE', headers: { 'X-Telegram-Init-Data': tg.initData },
-            });
-            if (!res.ok) throw new Error();
-            state.cache.clear();
-            toast(isJ ? 'حذف شد' : 'Deleted');
-            await loadMonth(true);
-            if (state.view === 'agenda') await loadUpcoming(true);
-          } catch (_) {
-            toast(isJ ? 'خطا در حذف' : 'Delete failed');
-          }
-        };
-      });
+        state.isAdmin = Boolean(data && data.isAdmin);
+        updateAuthUI();
+      } catch (_) {}
     }
 
-    function rowHtml(ev, showDate) {
+    function applyLocale() {
       const isJ = state.mode === 'jalali';
-      const cat = CATEGORIES[ev.category] || CATEGORIES.event;
-      const color = ev.color || cat.color;
-      const timeStr = ev.event_time ? (isJ ? faNum(ev.event_time.slice(0, 5)) : ev.event_time.slice(0, 5)) : '';
-      const dateStr = showDate ? formatDatePair(ev.event_date).main : '';
-      const metaRight = [dateStr, timeStr].filter(Boolean).join(' · ');
-      return `<article class="entry-row">
-        <div class="entry-mark" style="background:${esc(color)}"></div>
-        <div class="entry-body">
-          <div class="entry-top">
-            <div class="entry-title">${ev.category === 'birthday' && !String(ev.title).includes('🎂') ? '🎂 ' : ''}${esc(ev.title)}</div>
-            ${metaRight ? `<span class="entry-time">${metaRight}</span>` : ''}
-          </div>
-          ${ev.description ? `<div class="entry-desc">${esc(ev.description)}</div>` : ''}
-          <div class="entry-meta">
-            <span>${isJ ? cat.fa : cat.en}${ev.created_by_name ? ` — ${esc(ev.created_by_name)}` : ''}</span>
-            ${state.isAdmin ? `<button type="button" class="del-link" data-del="${ev.id}">${isJ ? 'حذف' : 'Delete'}</button>` : ''}
-          </div>
-        </div>
-      </article>`;
+      document.documentElement.dir = isJ ? 'rtl' : 'ltr';
+      document.documentElement.lang = isJ ? 'fa' : 'en';
+      document.getElementById('pillOverview').textContent = isJ ? 'نمای سالانه' : 'Overview';
+      document.getElementById('pillSearch').textContent = isJ ? 'جستجو' : 'Search';
+      document.getElementById('pillAdd').textContent = state.isAdmin ? (isJ ? '+ رویداد' : '+ Event') : (isJ ? '+ درخواست' : '+ Submit');
+      document.getElementById('navPrevMonth').textContent = isJ ? '‹ ماه قبل' : '‹ Prev';
+      document.getElementById('navToday').textContent = isJ ? 'امروز' : 'Today';
+      document.getElementById('navNextMonth').textContent = isJ ? 'ماه بعد ›' : 'Next ›';
+      document.getElementById('searchInput').placeholder = isJ ? 'جستجو در رویدادها و تولدها...' : 'Search events & birthdays...';
+      updateHeader();
+    }
+
+    function formatDateLabel(iso) {
+      const p = parseISO(iso);
+      const j = toJalali(p.gy, p.gm, p.gd);
+      return state.mode === 'jalali'
+        ? `${faNum(j.jd)} ${J_MONTHS[j.jm - 1]} ${faNum(j.jy)}`
+        : `${G_MONTHS[p.gm - 1]} ${p.gd}, ${p.gy}`;
+    }
+
+    function updateHeader() {
+      const isJ = state.mode === 'jalali';
+      const el = document.getElementById('headTitle');
+      if (state.view === 'month') {
+        el.textContent = isJ ? `${J_MONTHS[state.jMonth - 1]} ${faNum(state.jYear)}` : `${G_MONTHS[state.gMonth - 1]} ${state.gYear}`;
+      } else if (state.view === 'daily' || state.view === 'canvas') {
+        el.textContent = formatDateLabel(state.selectedISO);
+      } else if (state.view === 'year') {
+        el.textContent = isJ ? `تقویم سال ${faNum(state.jYear)}` : `${state.gYear} Tapestry`;
+      } else {
+        el.textContent = isJ ? 'رویدادهای جمع' : 'Community';
+      }
+    }
+
+    function switchView(v) {
+      state.view = v;
+      ['Month','Daily','Canvas','Year','Community'].forEach(n => {
+        document.getElementById('view' + n).classList.toggle('hidden', n.toLowerCase() !== v);
+      });
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      updateHeader();
+      if (v === 'month') renderMonth();
+      if (v === 'daily') renderDaily();
+      if (v === 'canvas') loadCanvasForDate();
+      if (v === 'year') loadYear();
+      if (v === 'community') loadUpcoming();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.onclick = () => switchView(btn.dataset.view);
+    });
+
+    // Real 3D Page Flip overlay
+    function performPageFlip(dir) {
+      const vp = document.getElementById('flipViewport');
+      const sheet = document.getElementById('monthSheet');
+      const old = vp.querySelector('.page-flip-overlay');
+      if (old) old.remove();
+      const clone = sheet.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      clone.className = 'page-flip-overlay ' + (
+        state.mode === 'jalali' ? (dir > 0 ? 'turn-right' : 'turn-left') : (dir > 0 ? 'turn-left' : 'turn-right')
+      );
+      vp.appendChild(clone);
+      setTimeout(() => clone.remove(), 540);
     }
 
     function stepMonth(delta) {
@@ -1382,63 +1698,33 @@
       loadMonth();
     }
 
-    document.getElementById('btnPrev').onclick = () => stepMonth(-1);
-    document.getElementById('btnNext').onclick = () => stepMonth(1);
-    document.getElementById('miniPrev').onclick = () => stepMonth(-1);
-    document.getElementById('miniNext').onclick = () => stepMonth(1);
-
-    document.getElementById('btnToday').onclick = () => {
+    document.getElementById('btnHeadPrev').onclick = () => {
+      if (state.view === 'month') stepMonth(-1);
+      else if (state.view === 'year') { state.mode === 'jalali' ? state.jYear-- : state.gYear--; loadYear(); updateHeader(); }
+      else switchView('month');
+    };
+    document.getElementById('navPrevMonth').onclick = () => stepMonth(-1);
+    document.getElementById('navNextMonth').onclick = () => stepMonth(1);
+    document.getElementById('navToday').onclick = () => {
       performPageFlip(1);
       state.selectedISO = todayISO;
       state.jYear = todayJ.jy; state.jMonth = todayJ.jm;
       state.gYear = now.getFullYear(); state.gMonth = now.getMonth() + 1;
       loadMonth();
     };
-
-    document.getElementById('btnStyleIcon').onclick = () => {
-      state.style = state.style === 'paper' ? 'gothic' : 'paper';
-      localStorage.setItem('cc_style', state.style);
-      applyStyle();
+    document.getElementById('pillOverview').onclick = () => switchView('year');
+    document.getElementById('pillSearch').onclick = () => switchView('community');
+    document.getElementById('pillAdd').onclick = () => {
+      if (!requireLogin()) return;
+      document.getElementById('fDate').value = state.selectedISO;
+      document.getElementById('eventModal').classList.add('open');
     };
 
-    document.getElementById('btnCalMode').onclick = () => {
-      state.mode = state.mode === 'jalali' ? 'gregorian' : 'jalali';
-      localStorage.setItem('cc_mode', state.mode);
-      const p = parseISO(state.selectedISO);
-      const j = toJalali(p.gy, p.gm, p.gd);
-      state.jYear = j.jy; state.jMonth = j.jm;
-      state.gYear = p.gy; state.gMonth = p.gm;
-      applyLocale();
-      renderFilters();
-      loadMonth();
-    };
-
-    document.getElementById('tabCal').onclick = () => {
-      state.view = 'cal';
-      document.getElementById('tabCal').classList.add('active');
-      document.getElementById('tabAgenda').classList.remove('active');
-      document.getElementById('viewCal').classList.remove('hidden');
-      renderEntries();
-    };
-
-    document.getElementById('tabAgenda').onclick = () => {
-      state.view = 'agenda';
-      document.getElementById('tabAgenda').classList.add('active');
-      document.getElementById('tabCal').classList.remove('active');
-      document.getElementById('viewCal').classList.add('hidden');
-      loadUpcoming();
-    };
-
-    document.getElementById('searchInput').oninput = (e) => {
-      state.search = e.target.value;
-      renderEntries();
-    };
-
-    // Swipe horizontally on calendar to turn page
+    // Swipe page flip on Month grid
     let touchX = null;
-    const vp = document.getElementById('flipViewport');
-    vp.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
-    vp.addEventListener('touchend', e => {
+    const fvp = document.getElementById('flipViewport');
+    fvp.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+    fvp.addEventListener('touchend', e => {
       if (touchX === null) return;
       const dx = e.changedTouches[0].clientX - touchX;
       touchX = null;
@@ -1448,57 +1734,568 @@
       }
     }, { passive: true });
 
-    // Admin Modal
-    const modal = document.getElementById('eventModal');
-    document.getElementById('fabAdd').onclick = () => {
-      document.getElementById('fDate').value = state.selectedISO;
-      modal.classList.add('open');
-    };
-    document.getElementById('btnCancelModal').onclick = () => modal.classList.remove('open');
-    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+    // Render Monthly Illustrated Tiles
+    function renderMonth() {
+      const isJ = state.mode === 'jalali';
+      const wdEl = document.getElementById('weekdays');
+      const grid = document.getElementById('tilesGrid');
+      const byDate = new Map();
+      for (const ev of state.events) {
+        if (!byDate.has(ev.event_date)) byDate.set(ev.event_date, []);
+        byDate.get(ev.event_date).push(ev);
+      }
 
-    document.getElementById('eventForm').onsubmit = async (e) => {
+      let firstDay, len, makeISO, makeLabel;
+      if (isJ) {
+        wdEl.innerHTML = J_WD.map((d, i) => `<span class="${i === 6 ? 'wknd' : ''}">${d}</span>`).join('');
+        len = jMonthLen(state.jYear, state.jMonth);
+        const gs = toGregorian(state.jYear, state.jMonth, 1);
+        firstDay = (new Date(gs.gy, gs.gm - 1, gs.gd).getDay() + 1) % 7;
+        makeISO = (d) => { const g = toGregorian(state.jYear, state.jMonth, d); return toISO(g.gy, g.gm, g.gd); };
+        makeLabel = (d) => faNum(d);
+      } else {
+        wdEl.innerHTML = G_WD.map((d, i) => `<span class="${i === 0 || i === 6 ? 'wknd' : ''}">${d}</span>`).join('');
+        len = gMonthLen(state.gYear, state.gMonth);
+        firstDay = new Date(state.gYear, state.gMonth - 1, 1).getDay();
+        makeISO = (d) => toISO(state.gYear, state.gMonth, d);
+        makeLabel = (d) => String(d);
+      }
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="tile-empty"></div>`;
+      for (let d = 1; d <= len; d++) {
+        const iso = makeISO(d);
+        const isToday = iso === todayISO;
+        const isSel = iso === state.selectedISO;
+        const dow = (firstDay + d - 1) % 7;
+        const isWknd = isJ ? dow === 6 : (dow === 0 || dow === 6);
+        const evs = byDate.get(iso) || [];
+        const hasBday = evs.some(e => e.category === 'birthday');
+        const hasEv = evs.length > 0;
+        const starCount = Math.min(evs.length, 3);
+        const starsHtml = hasEv ? `<span class="tile-stars" aria-label="event">${'✦'.repeat(starCount)}</span>` : '';
+        const sketch = state.sketches[iso];
+        const dots = evs.slice(0, 3).map(e => `<span class="t-dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#5a8bbd'}"></span>`).join('');
+        const bdayBadge = hasBday ? `<span class="tile-bday" aria-label="birthday">🎂</span>` : '';
+        html += `<button type="button" class="day-tile ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''} ${hasEv ? 'has-event' : ''}" data-iso="${iso}">
+          ${sketch ? `<img class="tile-sketch" src="${sketch}" alt="" />` : ''}
+          <span class="tile-num-row"><span class="tile-num">${makeLabel(d)}</span>${starsHtml}</span>
+          <span class="tile-center"></span>
+          <span class="tile-footer-row">${bdayBadge}<span class="tile-dots">${dots}</span></span>
+        </button>`;
+      }
+      const rem = (firstDay + len) % 7;
+      if (rem !== 0) for (let i = rem; i < 7; i++) html += `<div class="tile-empty"></div>`;
+      grid.innerHTML = html;
+
+      grid.querySelectorAll('.day-tile').forEach(btn => {
+        btn.onclick = () => {
+          state.selectedISO = btn.dataset.iso;
+          renderMonth();
+          switchView('daily');
+        };
+      });
+    }
+
+    // Render Daily View & Mood Stitch
+    function renderDaily() {
+      const isJ = state.mode === 'jalali';
+      const strip = document.getElementById('dateStrip');
+      let stripHtml = '';
+      for (let off = -2; off <= 2; off++) {
+        const iso = addDaysISO(state.selectedISO, off);
+        const p = parseISO(iso);
+        const dObj = new Date(p.gy, p.gm - 1, p.gd);
+        const wd = isJ ? J_WD[(dObj.getDay() + 1) % 7] : G_WD[dObj.getDay()];
+        const num = isJ ? faNum(toJalali(p.gy, p.gm, p.gd).jd) : p.gd;
+        stripHtml += `<button type="button" class="strip-day ${off === 0 ? 'active' : ''}" data-iso="${iso}">
+          <span class="sd-w">${wd}</span>
+          <span class="sd-n">${num}</span>
+        </button>`;
+      }
+      strip.innerHTML = stripHtml;
+      strip.querySelectorAll('.strip-day').forEach(b => {
+        b.onclick = () => {
+          state.selectedISO = b.dataset.iso;
+          updateHeader();
+          renderDaily();
+        };
+      });
+
+      const sketch = state.sketches[state.selectedISO];
+      const img = document.getElementById('dailySketchImg');
+      const ph = document.getElementById('sketchPlaceholder');
+      if (sketch) { img.src = sketch; img.classList.remove('hidden'); ph.classList.add('hidden'); }
+      else { img.classList.add('hidden'); ph.classList.remove('hidden'); }
+
+      document.getElementById('dailySketchBox').onclick = () => switchView('canvas');
+
+      const evs = state.events.filter(e => e.event_date === state.selectedISO);
+      const list = document.getElementById('dailyEventsList');
+      if (!evs.length) {
+        list.innerHTML = `<div style="text-align:center;color:var(--ink-soft);font-size:12.5px;padding:6px 0;">${isJ ? 'رویدادی برای این روز ثبت نشده.' : 'No events scheduled.'}</div>`;
+      } else {
+        list.innerHTML = evs.map(ev => {
+          const c = ev.color || CATEGORIES[ev.category]?.color || '#5a8bbd';
+          const lnk = ev.source_link ? ` · <a href="${esc(ev.source_link)}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700;text-decoration:underline;">🔗 پیام مرتبط</a>` : '';
+          return `<div class="d-ev" style="border-inline-start-color:${esc(c)}">
+            <div>
+              <div class="d-ev-title">${ev.category === 'birthday' ? '🎂 ' : ''}${esc(ev.title)}</div>
+              <div class="d-ev-meta">${ev.event_time ? ev.event_time.slice(0, 5) + ' · ' : ''}${esc(ev.description || CATEGORIES[ev.category]?.fa || '')}${lnk}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Collective Mood Stitch (live shared counts from Supabase!)
+      const counts = state.moodCounts[state.selectedISO] || { happy: 0, calm: 0, inspired: 0, tired: 0 };
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      const myVote = state.myMoodVotes[state.selectedISO] || '';
+      const mc = document.getElementById('moodCord');
+      mc.innerHTML = MOODS.map(m => `<button type="button" class="mood-btn ${myVote === m.id ? 'active' : ''}" data-m="${m.id}">
+        <span class="m-face">${m.ico}</span>
+        <span>${isJ ? m.fa : m.en} (${isJ ? faNum(counts[m.id] || 0) : (counts[m.id] || 0)})</span>
+      </button>`).join('');
+      document.getElementById('moodSummary').textContent = total
+        ? (isJ ? `مجموع آرای جمع: ${faNum(total)} نفر` : `Total community votes: ${total}`)
+        : (isJ ? 'هنوز کسی برای امروز رأی نداده — اولین نفر باشید!' : 'Be the first to share the mood!');
+
+      mc.querySelectorAll('.mood-btn').forEach(b => {
+        b.onclick = async () => {
+          if (!requireLogin()) return;
+          const mood = b.dataset.m;
+          try {
+            const res = await fetch(`${EVENTS_API_URL}?action=mood`, {
+              method: 'POST',
+              headers: authHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ event_date: state.selectedISO, mood }),
+            });
+            if (res.status === 401) { requireLogin(); return; }
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            state.moodCounts[state.selectedISO] = data.counts;
+            state.myMoodVotes[state.selectedISO] = mood;
+            saveMap('ld_my_moods', state.myMoodVotes);
+            renderDaily();
+            toast(isJ ? 'رأی شما ثبت شد' : 'Vote recorded');
+          } catch (_) {
+            toast(isJ ? 'خطا در ثبت رأی' : 'Vote failed');
+          }
+        };
+      });
+
+      // Refresh live shared counts in background
+      fetchMoodCountsForDate(state.selectedISO).then(() => {
+        if (state.view === 'daily') {
+          const c2 = state.moodCounts[state.selectedISO] || { happy: 0, calm: 0, inspired: 0, tired: 0 };
+          const t2 = Object.values(c2).reduce((a, b) => a + b, 0);
+          document.getElementById('moodSummary').textContent = t2
+            ? (isJ ? `مجموع آرای جمع: ${faNum(t2)} نفر` : `Total community votes: ${t2}`)
+            : (isJ ? 'هنوز کسی برای امروز رأی نداده — اولین نفر باشید!' : 'Be the first to share the mood!');
+          mc.querySelectorAll('.mood-btn').forEach(btn => {
+            const m = MOODS.find(x => x.id === btn.dataset.m);
+            const span = btn.querySelectorAll('span')[1];
+            if (m && span) span.textContent = `${isJ ? m.fa : m.en} (${isJ ? faNum(c2[m.id] || 0) : (c2[m.id] || 0)})`;
+          });
+        }
+      });
+    }
+
+    // Interactive Sketchpad Canvas
+    const canvas = document.getElementById('sketchCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false, tool = 'pen', brushColor = '#221e19', history = [];
+
+    function resetCanvasBg() {
+      ctx.fillStyle = '#f4ecdc';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function loadCanvasForDate() {
+      const noteEl = document.getElementById('canvasAdminNote');
+      const ctrlWrap = document.getElementById('canvasControlsWrap');
+      ctrlWrap.classList.remove('hidden');
+      if (state.isAdmin) {
+        noteEl.textContent = 'حالت ادمین: طرح پس از انتشار روی تقویم همه اعضا نمایش داده می‌شود.';
+      } else {
+        noteEl.textContent = 'می‌توانید طراحی را تست کنید؛ انتشار طرح رسمی روی تقویم همه فقط با حساب ادمین انجام می‌شود.';
+      }
+      resetCanvasBg();
+      history = [];
+      const saved = state.sketches[state.selectedISO];
+      if (saved) {
+        const im = new Image();
+        im.onload = () => ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
+        im.src = saved;
+      }
+    }
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
+    }
+
+    function startDraw(e) {
       e.preventDefault();
-      const saveBtn = document.getElementById('btnSaveEvent');
-      saveBtn.disabled = true;
+      drawing = true;
+      history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (history.length > 15) history.shift();
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      if (tool === 'eraser') {
+        ctx.strokeStyle = '#f4ecdc';
+        ctx.lineWidth = 28;
+        ctx.globalAlpha = 1;
+      } else if (tool === 'charcoal') {
+        ctx.strokeStyle = brushColor;
+        ctx.lineWidth = 8;
+        ctx.globalAlpha = 0.25;
+      } else if (tool === 'brush') {
+        ctx.strokeStyle = brushColor;
+        ctx.lineWidth = 10;
+        ctx.globalAlpha = 0.65;
+      } else {
+        ctx.strokeStyle = brushColor;
+        ctx.lineWidth = 3.5;
+        ctx.globalAlpha = 0.95;
+      }
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    function endDraw() { drawing = false; ctx.globalAlpha = 1; }
+
+    canvas.addEventListener('pointerdown', startDraw);
+    canvas.addEventListener('pointermove', moveDraw);
+    window.addEventListener('pointerup', endDraw);
+
+    document.querySelectorAll('#canvasTools .tool-btn[data-tool]').forEach(b => {
+      b.onclick = () => {
+        tool = b.dataset.tool;
+        document.querySelectorAll('#canvasTools .tool-btn[data-tool]').forEach(x => x.classList.toggle('active', x === b));
+      };
+    });
+    document.querySelectorAll('#swatchBar .swatch').forEach(b => {
+      b.onclick = () => {
+        brushColor = b.dataset.color;
+        document.querySelectorAll('#swatchBar .swatch').forEach(x => x.classList.toggle('active', x === b));
+      };
+    });
+    document.getElementById('btnUndo').onclick = () => {
+      if (history.length) ctx.putImageData(history.pop(), 0, 0);
+    };
+    document.getElementById('btnClearCanvas').onclick = () => {
+      history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      resetCanvasBg();
+    };
+    document.getElementById('btnSaveCanvas').onclick = async () => {
+      if (!requireLogin()) return;
+      if (!state.isAdmin) {
+        toast('انتشار طرح رسمی روی تقویم همه فقط برای ادمین مجاز است');
+        return;
+      }
+      const btn = document.getElementById('btnSaveCanvas');
+      btn.disabled = true;
+      const dataUrl = canvas.toDataURL('image/webp', 0.62);
+      try {
+        const res = await fetch(`${EVENTS_API_URL}?action=sketch`, {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ event_date: state.selectedISO, image_data: dataUrl }),
+        });
+        if (!res.ok) throw new Error();
+        state.sketches[state.selectedISO] = dataUrl;
+        toast('طرح برای همه منتشر شد ✅');
+        renderMonth();
+      } catch (_) {
+        toast('خطا در انتشار طرح');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // Yearly Tapestry & Memory Insights
+    function renderYear() {
+      const isJ = state.mode === 'jalali';
+      const grid = document.getElementById('tapestryGrid');
+      const evDates = new Set(state.yearEvents.map(e => e.event_date));
+      const bdayDates = new Set(state.yearEvents.filter(e => e.category === 'birthday').map(e => e.event_date));
+      const monthCounts = new Array(12).fill(0);
+
+      for (const ev of state.yearEvents) {
+        const p = parseISO(ev.event_date);
+        const mi = isJ ? toJalali(p.gy, p.gm, p.gd).jm - 1 : p.gm - 1;
+        if (mi >= 0 && mi < 12) monthCounts[mi]++;
+      }
+
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        let first, len, makeISO;
+        if (isJ) {
+          len = jMonthLen(state.jYear, m);
+          const gs = toGregorian(state.jYear, m, 1);
+          first = (new Date(gs.gy, gs.gm - 1, gs.gd).getDay() + 1) % 7;
+          makeISO = (d) => { const g = toGregorian(state.jYear, m, d); return toISO(g.gy, g.gm, g.gd); };
+        } else {
+          len = gMonthLen(state.gYear, m);
+          first = new Date(state.gYear, m - 1, 1).getDay();
+          makeISO = (d) => toISO(state.gYear, m, d);
+        }
+        let daysHtml = '';
+        for (let i = 0; i < first; i++) daysHtml += `<span class="mini-d blank"></span>`;
+        for (let d = 1; d <= len; d++) {
+          const iso = makeISO(d);
+          const cls = ['mini-d'];
+          if (bdayDates.has(iso)) cls.push('has-bday');
+          else if (evDates.has(iso)) cls.push('has-ev');
+          if (iso === todayISO) cls.push('is-today');
+          daysHtml += `<span class="${cls.join(' ')}">${d}</span>`;
+        }
+        html += `<div class="mini-m-card" data-m="${m}">
+          <div class="mini-m-name">${isJ ? J_MONTHS[m - 1] : G_MONTHS[m - 1]}</div>
+          <div class="mini-m-days">${daysHtml}</div>
+        </div>`;
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('.mini-m-card').forEach(c => {
+        c.onclick = () => {
+          const m = Number(c.dataset.m);
+          if (isJ) state.jMonth = m; else state.gMonth = m;
+          switchView('month');
+          loadMonth();
+        };
+      });
+
+      const sketchCount = Object.keys(state.sketches).length;
+      const bdayCount = state.yearEvents.filter(e => e.category === 'birthday').length;
+      const maxIdx = monthCounts.indexOf(Math.max(...monthCounts));
+      const busiest = monthCounts[maxIdx] > 0 ? (isJ ? J_MONTHS[maxIdx] : G_MONTHS[maxIdx]) : '—';
+
+      document.getElementById('insTitle').textContent = isJ ? `خلاصه سال ${faNum(state.jYear)}` : `${state.gYear} Memory Insights`;
+      document.getElementById('insightsGrid').innerHTML = `
+        <div class="ins-item"><span class="ins-ico">📅</span><div><div class="ins-val">${isJ ? faNum(state.yearEvents.length) : state.yearEvents.length}</div><div class="ins-lbl">${isJ ? 'رویدادهای سال' : 'Events'}</div></div></div>
+        <div class="ins-item"><span class="ins-ico">🎂</span><div><div class="ins-val">${isJ ? faNum(bdayCount) : bdayCount}</div><div class="ins-lbl">${isJ ? 'تولدها' : 'Birthdays'}</div></div></div>
+        <div class="ins-item"><span class="ins-ico">✎</span><div><div class="ins-val">${isJ ? faNum(sketchCount) : sketchCount}</div><div class="ins-lbl">${isJ ? 'طرح‌های ذخیره‌شده' : 'Sketches'}</div></div></div>
+        <div class="ins-item"><span class="ins-ico">✦</span><div><div class="ins-val">${busiest}</div><div class="ins-lbl">${isJ ? 'پرکارترین ماه' : 'Busiest'}</div></div></div>
+      `;
+    }
+
+    // Community Feed
+    function renderCommunity() {
+      const isJ = state.mode === 'jalali';
+      const cs = document.getElementById('catStrip');
+      let ch = `<button type="button" class="cat-chip ${state.filter === 'all' ? 'active' : ''}" data-c="all">${isJ ? 'همه' : 'All'}</button>`;
+      for (const [k, v] of Object.entries(CATEGORIES)) {
+        ch += `<button type="button" class="cat-chip ${state.filter === k ? 'active' : ''}" data-c="${k}">${isJ ? v.fa : v.en}</button>`;
+      }
+      cs.innerHTML = ch;
+      cs.querySelectorAll('.cat-chip').forEach(b => {
+        b.onclick = () => {
+          state.filter = b.dataset.c;
+          localStorage.setItem('cc_filter', state.filter);
+          renderCommunity();
+        };
+      });
+
+      const q = state.search.trim().toLowerCase();
+      const rows = state.upcoming.filter(e => {
+        if (state.filter !== 'all' && e.category !== state.filter) return false;
+        if (q && !(e.title || '').toLowerCase().includes(q) && !(e.description || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const list = document.getElementById('communityList');
+      if (!rows.length) {
+        list.innerHTML = `<div class="empty-msg">${isJ ? 'رویداد پیش‌رویی یافت نشد.' : 'No upcoming events.'}</div>`;
+        return;
+      }
+      list.innerHTML = rows.map(ev => {
+        const c = ev.color || CATEGORIES[ev.category]?.color || '#d6be8a';
+        return `<article class="comm-card" style="border-inline-start-color:${esc(c)}">
+          <div class="comm-top">
+            <div class="comm-title">${ev.category === 'birthday' ? '🎂 ' : ''}${esc(ev.title)}</div>
+            <div class="comm-date">${formatDateLabel(ev.event_date)}</div>
+          </div>
+          ${ev.description ? `<div class="comm-desc">${esc(ev.description)}</div>` : ''}
+          <div class="comm-foot">
+            <span>${ev.event_time ? ev.event_time.slice(0, 5) + ' · ' : ''}${esc(ev.created_by_name || '')}${ev.source_link ? ` · <a href="${esc(ev.source_link)}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;">🔗 پیام مرتبط</a>` : ''}</span>
+            ${state.isAdmin ? `<button type="button" class="del-link" data-del="${ev.id}">${isJ ? 'حذف' : 'Delete'}</button>` : ''}
+          </div>
+        </article>`;
+      }).join('');
+      list.querySelectorAll('.del-link').forEach(b => {
+        b.onclick = async () => {
+          if (!confirm(isJ ? 'حذف شود؟' : 'Delete?')) return;
+          const res = await fetch(`${EVENTS_API_URL}?id=${encodeURIComponent(b.dataset.del)}`, {
+            method: 'DELETE', headers: authHeaders(),
+          });
+          if (res.ok) {
+            state.cache.clear();
+            toast(isJ ? 'حذف شد' : 'Deleted');
+            await loadUpcoming(true);
+            await loadMonth(true);
+          }
+        };
+      });
+    }
+
+    document.getElementById('searchInput').oninput = e => { state.search = e.target.value; renderCommunity(); };
+    document.getElementById('btnAdminNew').onclick = () => {
+      if (!requireLogin()) return;
+      document.getElementById('fDate').value = state.selectedISO;
+      document.getElementById('eventModal').classList.add('open');
+    };
+
+    document.getElementById('btnStartBotLogin').onclick = startBotLogin;
+    document.getElementById('btnCancelLogin').onclick = () => {
+      clearInterval(loginPollTimer);
+      document.getElementById('loginModal').classList.remove('open');
+      document.getElementById('loginWaiting').classList.add('hidden');
+      document.getElementById('btnStartBotLogin').disabled = false;
+    };
+
+    document.getElementById('btnAuthAction').onclick = () => {
+      if (state.user) {
+        state.sessionToken = '';
+        state.user = null;
+        state.isAdmin = false;
+        localStorage.removeItem('cc_session_token');
+        localStorage.removeItem('cc_user');
+        updateAuthUI();
+        toast('خارج شدید');
+      } else {
+        setModal.classList.remove('open');
+        document.getElementById('loginModal').classList.add('open');
+      }
+    };
+
+    document.getElementById('btnToggleTheme').onclick = () => {
+      state.theme = state.theme === 'day' ? 'night' : 'day';
+      localStorage.setItem('cc_theme', state.theme);
+      applyTheme();
+    };
+
+    // Settings Modal (PWA Install + Notifications + Calendar Switch)
+    const setModal = document.getElementById('settingsModal');
+    document.getElementById('btnSettings').onclick = () => {
+      updateNotifBtn();
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      document.getElementById('iosHint').classList.toggle('hidden', !isIOS);
+      setModal.classList.add('open');
+    };
+    document.getElementById('btnCloseSettings').onclick = () => setModal.classList.remove('open');
+    setModal.onclick = e => { if (e.target === setModal) setModal.classList.remove('open'); };
+
+    document.getElementById('btnToggleCal').onclick = () => {
+      state.mode = state.mode === 'jalali' ? 'gregorian' : 'jalali';
+      localStorage.setItem('cc_mode', state.mode);
+      const p = parseISO(state.selectedISO);
+      const j = toJalali(p.gy, p.gm, p.gd);
+      state.jYear = j.jy; state.jMonth = j.jm;
+      state.gYear = p.gy; state.gMonth = p.gm;
+      applyLocale();
+      loadMonth();
+      if (state.view === 'year') loadYear();
+      if (state.view === 'daily') renderDaily();
+      if (state.view === 'community') renderCommunity();
+      setModal.classList.remove('open');
+    };
+
+    document.getElementById('btnInstallPwa').onclick = async () => {
+      if (state.deferredPrompt) {
+        state.deferredPrompt.prompt();
+        const choice = await state.deferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') toast('وب‌اپ در حال نصب است ✅');
+        state.deferredPrompt = null;
+      } else {
+        document.getElementById('iosHint').classList.remove('hidden');
+        toast('از منوی مرورگر Add to Home Screen را بزنید');
+      }
+    };
+
+    document.getElementById('btnNotifPerm').onclick = async () => {
+      if (location.protocol === 'file:') {
+        toast('نوتیفیکیشن و PWA فقط روی HTTPS یا http://localhost کار می‌کنند');
+        return;
+      }
+      if (!('Notification' in window)) return;
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        notifGrantedFallback = true;
+        updateNotifBtn();
+        toast('نوتیفیکیشن فعال شد ✅');
+        sendLocalNotification('Stalendar', 'اعلان‌های روزانه با موفقیت فعال شدند.');
+      } else {
+        updateNotifBtn();
+      }
+    };
+
+    document.getElementById('btnTestNotif').onclick = async () => {
+      if (location.protocol === 'file:') {
+        toast('برای تست نوتیفیکیشن، صفحه را روی http://localhost یا HTTPS باز کنید');
+        return;
+      }
+      if (!('Notification' in window) || (Notification.permission !== 'granted' && !notifGrantedFallback)) {
+        toast('ابتدا دسترسی نوتیفیکیشن را فعال کنید');
+        return;
+      }
+      await sendLocalNotification('تست یادآور Stalendar', 'همه چیز درست کار می‌کند!');
+      toast('اعلان تست ارسال شد');
+    };
+
+    // Admin Event Form
+    const evModal = document.getElementById('eventModal');
+    document.getElementById('btnCancelEvent').onclick = () => evModal.classList.remove('open');
+    evModal.onclick = e => { if (e.target === evModal) evModal.classList.remove('open'); };
+    document.getElementById('eventForm').onsubmit = async e => {
+      e.preventDefault();
       const payload = {
         title: document.getElementById('fTitle').value.trim(),
         event_date: document.getElementById('fDate').value,
         event_time: document.getElementById('fTime').value || null,
         category: document.getElementById('fCat').value,
         is_yearly: document.getElementById('fCat').value === 'birthday',
+        source_link: document.getElementById('fLink').value.trim() || null,
         description: document.getElementById('fDesc').value.trim() || null,
       };
-      try {
-        const res = await fetch(EVENTS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': tg.initData },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error();
+      const endpoint = state.isAdmin ? EVENTS_API_URL : `${EVENTS_API_URL}?action=submit`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload),
+      });
+      if (res.status === 401) { evModal.classList.remove('open'); requireLogin(); return; }
+      if (!res.ok) { toast('خطا در ارسال'); return; }
+      document.getElementById('eventForm').reset();
+      evModal.classList.remove('open');
+      if (state.isAdmin) {
         state.cache.clear();
-        state.selectedISO = payload.event_date;
-        const p = parseISO(payload.event_date);
-        const j = toJalali(p.gy, p.gm, p.gd);
-        state.gYear = p.gy; state.gMonth = p.gm;
-        state.jYear = j.jy; state.jMonth = j.jm;
-        document.getElementById('eventForm').reset();
-        modal.classList.remove('open');
-        toast(state.mode === 'jalali' ? 'ثبت شد' : 'Saved');
+        toast('رویداد منتشر شد ✅');
         await loadMonth(true);
-        if (state.view === 'agenda') await loadUpcoming(true);
-      } catch (_) {
-        toast(state.mode === 'jalali' ? 'خطا در ثبت' : 'Save failed');
-      } finally {
-        saveBtn.disabled = false;
+        if (state.view === 'community') await loadUpcoming(true);
+        if (state.view === 'year') await loadYear(true);
+      } else {
+        toast('درخواست شما برای تایید ادمین ارسال شد ✅');
       }
     };
 
-    applyStyle();
+    // INIT
+    applyTheme();
     applyLocale();
-    renderFilters();
+    updateAuthUI();
     loadMonth();
     checkAdmin();
+    checkBroadcasts();
+    setInterval(checkBroadcasts, 90_000);
   </script>
 </body>
 </html>
