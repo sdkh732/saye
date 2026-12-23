@@ -1044,7 +1044,7 @@
           </div>
           <div style="display:flex;gap:6px;">
             <button type="button" class="btn-outline" id="btnClearCanvas">پاک</button>
-            <button type="button" class="btn-gold" id="btnSaveCanvas">انتشار برای همه</button>
+            <button type="button" class="btn-gold" id="btnSaveCanvas">ارسال به ادمین</button>
           </div>
         </div>
       </div>
@@ -1953,11 +1953,7 @@
       const noteEl = document.getElementById('canvasAdminNote');
       const ctrlWrap = document.getElementById('canvasControlsWrap');
       ctrlWrap.classList.remove('hidden');
-      if (state.isAdmin) {
-        noteEl.textContent = 'حالت ادمین: طرح پس از انتشار روی تقویم همه اعضا نمایش داده می‌شود.';
-      } else {
-        noteEl.textContent = 'می‌توانید طراحی را تست کنید؛ انتشار طرح رسمی روی تقویم همه فقط با حساب ادمین انجام می‌شود.';
-      }
+      noteEl.textContent = 'نقاشی شما به‌صورت فایل خیلی سبک به ادمین ارسال می‌شود و پس از تایید روی تقویم همه نمایش داده خواهد شد.';
       resetCanvasBg();
       history = [];
       const saved = state.sketches[state.selectedISO];
@@ -2036,27 +2032,39 @@
       history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
       resetCanvasBg();
     };
+    // Downscale sketch to tiny ultra-lightweight WebP (typically 4–12 KB!)
+    function exportTinySketch() {
+      const off = document.createElement('canvas');
+      off.width = 320;
+      off.height = 260;
+      const octx = off.getContext('2d');
+      octx.fillStyle = '#f4ecdc';
+      octx.fillRect(0, 0, off.width, off.height);
+      octx.drawImage(canvas, 0, 0, off.width, off.height);
+      let url = off.toDataURL('image/webp', 0.5);
+      if (!url.startsWith('data:image/webp')) {
+        url = off.toDataURL('image/jpeg', 0.55);
+      }
+      return url;
+    }
+
     document.getElementById('btnSaveCanvas').onclick = async () => {
       if (!requireLogin()) return;
-      if (!state.isAdmin) {
-        toast('انتشار طرح رسمی روی تقویم همه فقط برای ادمین مجاز است');
-        return;
-      }
       const btn = document.getElementById('btnSaveCanvas');
       btn.disabled = true;
-      const dataUrl = canvas.toDataURL('image/webp', 0.62);
+      const dataUrl = exportTinySketch();
       try {
-        const res = await fetch(`${EVENTS_API_URL}?action=sketch`, {
+        const res = await fetch(`${EVENTS_API_URL}?action=sketch_submit`, {
           method: 'POST',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ event_date: state.selectedISO, image_data: dataUrl }),
         });
+        if (res.status === 401) { requireLogin(); return; }
         if (!res.ok) throw new Error();
-        state.sketches[state.selectedISO] = dataUrl;
-        toast('طرح برای همه منتشر شد ✅');
-        renderMonth();
+        const data = await res.json();
+        toast(`نقاشی (${data.size_kb} KB) برای تایید ادمین ارسال شد ✅`);
       } catch (_) {
-        toast('خطا در انتشار طرح');
+        toast('خطا در ارسال نقاشی');
       } finally {
         btn.disabled = false;
       }
