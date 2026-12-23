@@ -3,16 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#7c7e7a" />
-  <title>Countycal | تقویم جامعه</title>
+  <meta name="theme-color" content="#f3ede0" />
+  <title>تقویم</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    /* ======================================================================
-       RESET & BASE
-       ====================================================================== */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -21,887 +18,688 @@
     }
 
     :root {
-      --font-fa: 'Vazirmatn', system-ui, -apple-system, sans-serif;
-      --font-serif: 'Cormorant Garamond', 'Vazirmatn', Georgia, serif;
-      --bg: #7c7e7a;
-      --paper: #f6f2e9;
-      --paper-2: #ede7da;
-      --ink: #2a2824;
-      --ink-muted: #68635a;
-      --pencil: rgba(64, 59, 51, 0.36);
-      --pencil-strong: rgba(42, 40, 36, 0.68);
-      --accent: #3d5a58;
-      --accent-soft: rgba(61, 90, 88, 0.13);
-      --accent-text: #f9f6f0;
-      --weekend: #9e3f35;
-      --cover: #4a6b6c;
-      --shadow: 0 22px 48px -18px rgba(18, 20, 18, 0.48), 0 4px 12px rgba(0, 0, 0, 0.18);
+      --font-display-fa: 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
+      --font-body-fa: 'Noto Naskh Arabic', 'Amiri', Georgia, serif;
+      --font-en: 'Cormorant Garamond', Georgia, serif;
+
+      /* Paper default */
+      --bg: #ece5d5;
+      --surface: #f4efe4;
+      --surface-alt: #ebe3d3;
+      --ink: #27231e;
+      --ink-soft: #5f584d;
+      --ink-faint: rgba(45, 39, 31, 0.2);
+      --rule: rgba(45, 39, 31, 0.34);
+      --rule-strong: rgba(39, 35, 30, 0.62);
+      --weekend: #923a31;
+      --wash: rgba(39, 35, 30, 0.085);
+      --accent-ink: #2b2722;
+      --accent-fg: #f4efe4;
     }
 
-    /* ---------------- STYLE 1: PAPER NOTEBOOK / SKETCHBOOK ---------------- */
-    html[data-style="paper"] {
-      --bg: #7e807b;
-      --paper: #f6f2e9;
-      --paper-2: #ece6d9;
-      --ink: #262420;
-      --ink-muted: #6b655b;
-      --pencil: rgba(68, 63, 55, 0.34);
-      --pencil-strong: rgba(38, 36, 32, 0.72);
-      --accent: #2e4b4d;
-      --accent-soft: rgba(46, 75, 77, 0.14);
-      --accent-text: #f7f3ea;
-      --weekend: #a24237;
-      --cover: #517577;
-    }
-
-    /* ---------------- STYLE 2: GOTHIC DESK / ANTIQUE LACE ----------------- */
     html[data-style="gothic"] {
-      --bg: #070708;
-      --paper: #0c0c0e;
-      --paper-2: #151417;
-      --ink: #e8dfc9;
-      --ink-muted: #a69c86;
-      --pencil: rgba(226, 215, 189, 0.34);
-      --pencil-strong: rgba(232, 223, 201, 0.78);
-      --accent: #dfd3b5;
-      --accent-soft: rgba(223, 211, 181, 0.14);
-      --accent-text: #0b0b0d;
-      --weekend: #c98882;
-      --cover: #1e1c1a;
-      --shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.85);
+      --bg: #070709;
+      --surface: #0b0b0d;
+      --surface-alt: #131216;
+      --ink: #e5dbc3;
+      --ink-soft: #9f947c;
+      --ink-faint: rgba(229, 219, 195, 0.16);
+      --rule: rgba(229, 219, 195, 0.32);
+      --rule-strong: rgba(229, 219, 195, 0.62);
+      --weekend: #c9867f;
+      --wash: rgba(229, 219, 195, 0.11);
+      --accent-ink: #dfd3b5;
+      --accent-fg: #0a0a0c;
     }
 
-    body {
-      font-family: var(--font-fa);
+    html, body {
+      min-height: 100%;
       background-color: var(--bg);
       color: var(--ink);
-      min-height: 100vh;
-      line-height: 1.5;
-      padding-bottom: env(safe-area-inset-bottom, 22px);
-      transition: background-color 0.35s ease, color 0.35s ease;
+      font-family: var(--font-body-fa);
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* Subtle desk surface texture */
+    html[lang="en"] body {
+      font-family: var(--font-en);
+      font-size: 16px;
+    }
+
+    /* Subtle cotton paper grain */
     html[data-style="paper"] body {
       background-image:
-        radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.12), transparent 60%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.045'/%3E%3C/svg%3E");
     }
 
     html[data-style="gothic"] body {
-      background-image:
-        radial-gradient(ellipse at 50% 10%, rgba(220, 206, 174, 0.08), transparent 55%),
-        radial-gradient(ellipse at 50% 100%, rgba(220, 206, 174, 0.05), transparent 55%);
-    }
-
-    .app {
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 12px 12px 92px;
+      background-image: radial-gradient(ellipse at 50% 0%, rgba(223, 211, 181, 0.07), transparent 52%);
     }
 
     /* ======================================================================
-       TOP CONTROLS BAR (Clean & unobtrusive above the calendar object)
+       PORTRAIT MOBILE SHELL
        ====================================================================== */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(20, 20, 20, 0.28);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    html[data-style="gothic"] .topbar {
-      background: rgba(16, 15, 18, 0.85);
-      border-color: rgba(223, 211, 181, 0.24);
-    }
-
-    .brand-mini {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: #f6f2e9;
-      font-weight: 700;
-      font-size: 13.5px;
-      padding-inline: 4px;
-    }
-
-    html[data-style="gothic"] .brand-mini {
-      font-family: var(--font-serif);
-      font-size: 16px;
-      letter-spacing: 0.06em;
-      color: #e8dfc9;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pill-switch {
-      display: inline-flex;
-      background: rgba(0, 0, 0, 0.26);
-      border-radius: 999px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .pill-switch button {
-      border: 0;
-      background: transparent;
-      color: rgba(246, 242, 233, 0.72);
-      font-family: var(--font-fa);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .pill-switch button.active {
-      background: #f6f2e9;
-      color: #24221e;
-    }
-
-    html[data-style="gothic"] .pill-switch button.active {
-      background: #dfd3b5;
-      color: #0b0b0d;
-    }
-
-    /* ======================================================================
-       VIEW TABS & FILTERS
-       ====================================================================== */
-    .controls-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .tabs {
-      display: inline-flex;
-      gap: 4px;
-      padding: 3px;
-      border-radius: 999px;
-      background: rgba(20, 20, 20, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .tabs button {
-      border: 0;
-      background: transparent;
-      color: rgba(246, 242, 233, 0.78);
-      font-family: var(--font-fa);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .tabs button.active {
-      background: var(--paper);
-      color: var(--ink);
-    }
-
-    .filters {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0 6px;
-      margin-bottom: 6px;
-    }
-    .filters::-webkit-scrollbar { display: none; }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(20, 20, 20, 0.24);
-      color: rgba(246, 242, 233, 0.88);
-      font-family: var(--font-fa);
-      font-size: 11px;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .chip .c-dot {
-      width: 6.5px;
-      height: 6.5px;
-      border-radius: 999px;
-    }
-
-    .chip.active {
-      background: var(--paper);
-      color: var(--ink);
-      border-color: var(--pencil-strong);
-      font-weight: 700;
-    }
-
-    /* ======================================================================
-       CALENDAR STAGE + 3D PAGE-FLIP PERSPECTIVE
-       ====================================================================== */
-    .stage {
-      perspective: 1800px;
-      margin-bottom: 14px;
-    }
-
-    /* -------------------- PAPER NOTEBOOK SHELL -------------------- */
-    .notebook {
+    .shell {
       position: relative;
-      background: var(--paper);
-      color: var(--ink);
-      border-radius: 6px 12px 12px 6px;
-      box-shadow: var(--shadow);
-      padding: 14px 14px 16px;
-      transform-style: preserve-3d;
-      overflow: hidden;
-      transition: background 0.3s ease, color 0.3s ease;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--surface);
+      padding: 10px 14px calc(22px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    /* Paper cover peeking out from behind */
-    html[data-style="paper"] .notebook {
-      border: 1px solid rgba(70, 62, 50, 0.2);
-      border-left: 6px solid var(--cover);
-      border-right: 6px solid var(--cover);
-      border-radius: 10px;
+    /* Paper journal binding edge */
+    html[data-style="paper"] .shell {
       background-image:
-        linear-gradient(90deg, rgba(0,0,0,0.06) 0%, transparent 4%, transparent 96%, rgba(0,0,0,0.05) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.032'/%3E%3C/svg%3E");
+        linear-gradient(90deg, rgba(40,32,20,0.06) 0%, transparent 18px, transparent calc(100% - 10px), rgba(40,32,20,0.04) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.032'/%3E%3C/svg%3E");
+      box-shadow: 0 0 42px rgba(45, 36, 22, 0.16);
     }
 
-    /* Stacked notebook page edges on bottom */
-    html[data-style="paper"] .notebook::after {
-      content: '';
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      bottom: 0;
-      height: 5px;
-      background: repeating-linear-gradient(
-        to bottom,
-        #e5dfd1 0px,
-        #e5dfd1 1px,
-        #f7f3ea 1px,
-        #f7f3ea 2px
-      );
-      pointer-events: none;
-    }
-
-    /* Subtle blue bookmark ribbon at top center */
-    html[data-style="paper"] .ribbon {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 10px;
-      height: 16px;
-      background: #4b7c93;
-      border-radius: 0 0 2px 2px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
-      opacity: 0.9;
-      pointer-events: none;
-    }
-
-    /* Faint vertical binding crease in Paper mode */
-    html[data-style="paper"] .gutter {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 24px;
-      transform: translateX(-50%);
-      background: linear-gradient(90deg, transparent, rgba(50,45,35,0.065), transparent);
-      pointer-events: none;
-    }
-
-    /* Page turn animations */
-    .notebook.flip-next {
-      animation: pageTurnNext 0.46s cubic-bezier(0.24, 0.72, 0.32, 1);
-    }
-    .notebook.flip-prev {
-      animation: pageTurnPrev 0.46s cubic-bezier(0.24, 0.72, 0.32, 1);
-    }
-
-    @keyframes pageTurnNext {
-      0%   { transform: rotateY(0deg); opacity: 1; }
-      38%  { transform: rotateY(-14deg) scale(0.985); opacity: 0.72; }
-      62%  { transform: rotateY(10deg) scale(0.988); opacity: 0.8; }
-      100% { transform: rotateY(0deg); opacity: 1; }
-    }
-
-    @keyframes pageTurnPrev {
-      0%   { transform: rotateY(0deg); opacity: 1; }
-      38%  { transform: rotateY(14deg) scale(0.985); opacity: 0.72; }
-      62%  { transform: rotateY(-10deg) scale(0.988); opacity: 0.8; }
-      100% { transform: rotateY(0deg); opacity: 1; }
-    }
-
-    /* Gothic desk transition */
-    html[data-style="gothic"] .notebook.flip-next,
-    html[data-style="gothic"] .notebook.flip-prev {
-      animation: gothicFade 0.36s ease;
-    }
-    @keyframes gothicFade {
-      0%   { opacity: 1; transform: translateY(0); }
-      45%  { opacity: 0.38; transform: translateY(4px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    /* -------------------- GOTHIC ORNATE LACE FRAME -------------------- */
-    html[data-style="gothic"] .ribbon,
-    html[data-style="gothic"] .gutter { display: none; }
-
-    html[data-style="gothic"] .notebook {
-      background: #0a0a0c;
-      border-radius: 4px;
-      padding: 26px 20px 26px;
-      border: 1px solid rgba(223, 211, 181, 0.52);
-      box-shadow:
-        inset 0 0 0 5px #0a0a0c,
-        inset 0 0 0 6px rgba(223, 211, 181, 0.36),
-        inset 0 0 38px rgba(223, 211, 181, 0.05),
-        var(--shadow);
-    }
-
-    /* Repeating delicate lace scalloped border overlay (pure inline SVG!) */
-    .lace-frame {
+    /* Faint vertical binding dots on left margin in paper mode */
+    .binding-holes {
       display: none;
-      pointer-events: none;
-      position: absolute;
-      inset: 0;
-      z-index: 1;
     }
-
-    html[data-style="gothic"] .lace-frame {
+    html[data-style="paper"] .binding-holes {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: absolute;
+      top: 56px;
+      bottom: 90px;
+      left: 5px;
+      width: 3px;
+      pointer-events: none;
+      opacity: 0.28;
+    }
+    html[data-style="paper"] .binding-holes span {
       display: block;
-      background-image:
-        /* top lace */
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20' viewBox='0 0 48 20'%3E%3Cpath d='M0 2 Q12 18 24 2 Q36 18 48 2' fill='none' stroke='%23dfd3b5' stroke-opacity='0.55' stroke-width='1.1'/%3E%3Ccircle cx='12' cy='9' r='2' fill='%23dfd3b5' fill-opacity='0.48'/%3E%3Ccircle cx='24' cy='12' r='1.5' fill='%23dfd3b5' fill-opacity='0.42'/%3E%3Ccircle cx='36' cy='9' r='2' fill='%23dfd3b5' fill-opacity='0.48'/%3E%3Cpath d='M6 0 L12 6 L18 0 M30 0 L36 6 L42 0' fill='none' stroke='%23dfd3b5' stroke-opacity='0.32' stroke-width='0.8'/%3E%3C/svg%3E"),
-        /* bottom lace */
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20' viewBox='0 0 48 20'%3E%3Cpath d='M0 18 Q12 2 24 18 Q36 2 48 18' fill='none' stroke='%23dfd3b5' stroke-opacity='0.55' stroke-width='1.1'/%3E%3Ccircle cx='12' cy='11' r='2' fill='%23dfd3b5' fill-opacity='0.48'/%3E%3Ccircle cx='24' cy='8' r='1.5' fill='%23dfd3b5' fill-opacity='0.42'/%3E%3Ccircle cx='36' cy='11' r='2' fill='%23dfd3b5' fill-opacity='0.48'/%3E%3C/svg%3E"),
-        /* left lace */
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='48' viewBox='0 0 16 48'%3E%3Cpath d='M2 0 Q14 12 2 24 Q14 36 2 48' fill='none' stroke='%23dfd3b5' stroke-opacity='0.45' stroke-width='1'/%3E%3Ccircle cx='7' cy='12' r='1.5' fill='%23dfd3b5' fill-opacity='0.42'/%3E%3Ccircle cx='7' cy='36' r='1.5' fill='%23dfd3b5' fill-opacity='0.42'/%3E%3C/svg%3E"),
-        /* right lace */
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='48' viewBox='0 0 16 48'%3E%3Cpath d='M14 0 Q2 12 14 24 Q2 36 14 48' fill='none' stroke='%23dfd3b5' stroke-opacity='0.45' stroke-width='1'/%3E%3Ccircle cx='9' cy='12' r='1.5' fill='%23dfd3b5' fill-opacity='0.42'/%3E%3Ccircle cx='9' cy='36' r='1.5' fill='%23dfd3b5' fill-opacity='0.42'/%3E%3C/svg%3E");
-      background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-      background-position: top center, bottom center, left center, right center;
+      width: 3px;
+      height: 11px;
+      border-left: 1px dashed #3b3328;
     }
 
-    .corner-orn {
+    /* Gothic fine lace frame around the whole portrait page */
+    .lace-border {
       display: none;
       position: absolute;
-      width: 24px;
-      height: 24px;
+      inset: 6px;
       pointer-events: none;
-      z-index: 2;
+      z-index: 1;
+      border: 1px solid rgba(229, 219, 195, 0.48);
+    }
+    html[data-style="gothic"] .lace-border {
+      display: block;
+      box-shadow: inset 0 0 0 4px #0b0b0d, inset 0 0 0 5px rgba(229, 219, 195, 0.24);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Cpath d='M0 1 Q9 11 18 1 Q27 11 36 1' fill='none' stroke='%23dfd3b5' stroke-opacity='0.48' stroke-width='0.9'/%3E%3Ccircle cx='9' cy='6' r='1.3' fill='%23dfd3b5' fill-opacity='0.45'/%3E%3Ccircle cx='27' cy='6' r='1.3' fill='%23dfd3b5' fill-opacity='0.45'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12' viewBox='0 0 36 12'%3E%3Cpath d='M0 11 Q9 1 18 11 Q27 1 36 11' fill='none' stroke='%23dfd3b5' stroke-opacity='0.48' stroke-width='0.9'/%3E%3Ccircle cx='9' cy='6' r='1.3' fill='%23dfd3b5' fill-opacity='0.45'/%3E%3Ccircle cx='27' cy='6' r='1.3' fill='%23dfd3b5' fill-opacity='0.45'/%3E%3C/svg%3E");
+      background-repeat: repeat-x, repeat-x;
+      background-position: top center, bottom center;
+    }
+
+    html[data-style="gothic"] .shell {
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .corner {
+      display: none;
+      position: absolute;
+      width: 18px;
+      height: 18px;
       color: #dfd3b5;
       opacity: 0.78;
+      pointer-events: none;
+      z-index: 2;
     }
-    html[data-style="gothic"] .corner-orn { display: block; }
-    .corner-orn.tl { top: 4px; left: 4px; }
-    .corner-orn.tr { top: 4px; right: 4px; transform: scaleX(-1); }
-    .corner-orn.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
-    .corner-orn.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+    html[data-style="gothic"] .corner { display: block; }
+    .corner.tl { top: 4px; left: 4px; }
+    .corner.tr { top: 4px; right: 4px; transform: scaleX(-1); }
+    .corner.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+    .corner.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
 
     /* ======================================================================
-       CALENDAR HEADER (Big notebook numeral / Gothic serif centerpiece)
+       QUIET TOP UTILITY STRIP (NO brand name, NO clunky style words)
        ====================================================================== */
-    .cal-head {
+    .util-bar {
       position: relative;
       z-index: 3;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid var(--pencil);
+      padding: 2px 2px 6px;
+      border-bottom: 1px solid var(--ink-faint);
     }
 
-    html[data-style="gothic"] .cal-head {
-      border-bottom: 1px double rgba(223, 211, 181, 0.48);
-      padding-bottom: 12px;
-      margin-bottom: 10px;
-    }
-
-    .month-hero {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex: 1;
-      justify-content: center;
-    }
-
-    .month-num {
-      font-size: 38px;
-      font-weight: 800;
-      line-height: 0.95;
-      letter-spacing: -0.04em;
-      color: var(--ink);
-    }
-
-    html[data-style="gothic"] .month-num {
-      font-family: var(--font-serif);
-      font-size: 40px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      color: #e8dfc9;
-      text-shadow: 0 0 18px rgba(223, 211, 181, 0.18);
-    }
-
-    .month-labels {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.2;
-    }
-
-    .cal-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-
-    html[data-style="gothic"] .cal-title {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-    }
-
-    .cal-sub {
-      font-size: 11px;
-      color: var(--ink-muted);
-    }
-
-    .nav-group {
+    .util-group {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 10px;
     }
 
-    .nav-btn {
+    .quiet-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 3px 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.16s ease, opacity 0.16s ease;
+    }
+    .quiet-btn:hover { color: var(--ink); }
+    .quiet-btn.active {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom: 1.5px solid var(--rule-strong);
+    }
+
+    .icon-toggle {
       width: 30px;
       height: 30px;
-      border-radius: 50%;
-      border: 1px solid var(--pencil);
+      border: 1px solid var(--ink-faint);
       background: transparent;
       color: var(--ink);
-      font-size: 17px;
+      border-radius: 50%;
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
-    .nav-btn:hover { background: var(--accent-soft); }
-    .nav-btn:active { transform: scale(0.92); }
-
-    .today-chip {
-      border: 1px solid var(--pencil);
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--font-fa);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .today-chip:hover { background: var(--accent-soft); }
+    .icon-toggle:active { transform: scale(0.9); }
+    .icon-toggle svg { width: 15px; height: 15px; }
 
     /* ======================================================================
-       WEEKDAYS & PENCIL-RULED CALENDAR GRID
+       PHYSICAL 3D PAGE-FLIP STAGE
        ====================================================================== */
-    .weekdays {
+    .flip-viewport {
       position: relative;
       z-index: 3;
+      perspective: 1400px;
+      perspective-origin: 50% 45%;
+    }
+
+    .page-sheet {
+      position: relative;
+      background: var(--surface);
+      backface-visibility: hidden;
+      padding: 4px 0 8px;
+    }
+
+    /* Cloned departing sheet that ACTUALLY swings over in 3D */
+    .page-flip-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: var(--surface);
+      pointer-events: none;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      overflow: hidden;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.24);
+      border-radius: 2px;
+    }
+
+    .page-flip-overlay::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(0,0,0,0.0), rgba(0,0,0,0.18) 55%, rgba(0,0,0,0.02));
+      opacity: 0;
+      animation: shadeSweep 0.56s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+    }
+
+    .page-flip-overlay.turn-left {
+      transform-origin: left center;
+      animation: swingLeft 0.56s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+    }
+
+    .page-flip-overlay.turn-right {
+      transform-origin: right center;
+      animation: swingRight 0.56s cubic-bezier(0.32, 0.08, 0.22, 1) forwards;
+    }
+
+    @keyframes swingLeft {
+      0%   { transform: rotateY(0deg); opacity: 1; }
+      30%  { transform: rotateY(-28deg); opacity: 0.98; }
+      75%  { transform: rotateY(-88deg); opacity: 0.65; }
+      100% { transform: rotateY(-112deg); opacity: 0; }
+    }
+
+    @keyframes swingRight {
+      0%   { transform: rotateY(0deg); opacity: 1; }
+      30%  { transform: rotateY(28deg); opacity: 0.98; }
+      75%  { transform: rotateY(88deg); opacity: 0.65; }
+      100% { transform: rotateY(112deg); opacity: 0; }
+    }
+
+    @keyframes shadeSweep {
+      0%   { opacity: 0; }
+      45%  { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    /* Subtle reveal on incoming page beneath */
+    .page-sheet.reveal {
+      animation: pageReveal 0.48s ease;
+    }
+    @keyframes pageReveal {
+      0%   { opacity: 0.62; transform: scale(0.992); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ======================================================================
+       MONTH HEADER (NO big month number — pure editorial month + year)
+       ====================================================================== */
+    .month-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 10px;
+      border-bottom: 1.5px solid var(--rule-strong);
+    }
+
+    .month-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .month-title {
+      font-family: var(--font-display-fa);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    html[lang="en"] .month-title {
+      font-family: var(--font-en);
+      font-size: 28px;
+      font-style: italic;
+      letter-spacing: 0.02em;
+    }
+
+    .month-sub {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      margin-top: 1px;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0.78;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .arrow-btn:hover { opacity: 1; }
+    .arrow-btn:active { transform: scale(0.86); }
+
+    /* ======================================================================
+       WEEKDAYS & HAND-RULED GRID (Portrait mobile optimized)
+       ====================================================================== */
+    .weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
-      border-bottom: 1px solid var(--pencil-strong);
-      margin-bottom: 0;
+      border-bottom: 1px solid var(--rule);
     }
 
     .weekdays span {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      padding: 5px 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      padding: 6px 0 5px;
     }
-
-    html[data-style="gothic"] .weekdays span {
-      font-family: var(--font-serif);
+    html[lang="en"] .weekdays span {
+      font-family: var(--font-en);
       font-size: 12px;
-      letter-spacing: 0.08em;
-      color: #dfd3b5;
-      border-inline-end: 1px solid rgba(223, 211, 181, 0.16);
+      letter-spacing: 0.07em;
     }
-    html[data-style="gothic"] .weekdays span:last-child { border-inline-end: 0; }
-
     .weekdays span.wknd { color: var(--weekend); }
 
-    /* Ruled Grid (looks like hand-drawn notebook table / gothic lace grid!) */
     .days-grid {
-      position: relative;
-      z-index: 3;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      border-inline-start: 1px solid var(--pencil);
+      border-inline-start: 1px solid var(--ink-faint);
       user-select: none;
       touch-action: pan-y;
     }
 
     .day-cell {
       position: relative;
-      min-height: 54px;
-      padding: 4px 5px;
+      height: 50px;
+      padding: 4px 3px 3px;
       border: 0;
-      border-inline-end: 1px solid var(--pencil);
-      border-bottom: 1px solid var(--pencil);
+      border-inline-end: 1px solid var(--ink-faint);
+      border-bottom: 1px solid var(--ink-faint);
       background: transparent;
       color: var(--ink);
-      font-family: var(--font-fa);
+      font-family: inherit;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       cursor: pointer;
       transition: background 0.14s ease;
     }
 
-    .day-cell:hover { background: var(--accent-soft); }
-
-    .day-cell.empty {
-      pointer-events: none;
-      opacity: 0.35;
-    }
-
-    .day-cell .num {
-      font-size: 12.5px;
-      font-weight: 600;
-      line-height: 1;
-      padding: 2px 4px;
-      border-radius: 50%;
+    html[data-style="paper"] .day-cell {
+      border-color: rgba(45, 39, 31, 0.24);
     }
 
     html[data-style="gothic"] .day-cell {
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      min-height: 50px;
+      border-color: rgba(229, 219, 195, 0.22);
     }
 
-    html[data-style="gothic"] .day-cell .num {
-      font-family: var(--font-serif);
+    .day-cell.empty {
+      pointer-events: none;
+      opacity: 0.28;
+    }
+
+    .day-cell .num {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-display-fa);
       font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 3px 5px;
+    }
+    html[lang="en"] .day-cell .num {
+      font-family: var(--font-en);
+      font-size: 17px;
       font-weight: 600;
     }
 
     .day-cell.wknd .num { color: var(--weekend); }
 
-    /* Hand-drawn pencil circle on Today */
-    html[data-style="paper"] .day-cell.today .num {
-      border: 1.5px solid var(--accent);
-      border-radius: 52% 48% 55% 45% / 48% 56% 44% 52%;
-      color: var(--accent);
-      font-weight: 800;
+    /* Hand-drawn pencil circle SVG on Today */
+    .today-ring {
+      position: absolute;
+      top: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 26px;
+      pointer-events: none;
+      color: var(--weekend);
+      opacity: 0.85;
+    }
+    html[data-style="gothic"] .today-ring {
+      color: #dfd3b5;
+      opacity: 0.9;
     }
 
-    html[data-style="gothic"] .day-cell.today {
-      box-shadow: inset 0 0 0 1px rgba(223, 211, 181, 0.72);
-      background: rgba(223, 211, 181, 0.08);
-    }
-
-    /* Selected cell highlight */
     .day-cell.selected {
-      background: var(--accent-soft);
-    }
-    html[data-style="paper"] .day-cell.selected .num {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
+      background: var(--wash);
     }
     html[data-style="gothic"] .day-cell.selected {
       background: #dfd3b5;
-      color: #0b0b0d;
+      color: #0a0a0c;
     }
     html[data-style="gothic"] .day-cell.selected .num {
-      color: #0b0b0d !important;
+      color: #0a0a0c !important;
     }
 
-    /* Tiny hand-drawn graphite sketch / event dots inside cell */
-    .cell-marks {
-      width: 100%;
+    /* Ink dot indicators */
+    .cell-dots {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 2.5px;
-      min-height: 8px;
-    }
-
-    html[data-style="gothic"] .cell-marks {
       justify-content: center;
+      gap: 3px;
+      min-height: 7px;
+      padding-bottom: 1px;
     }
 
     .dot {
-      width: 5.5px;
-      height: 5.5px;
-      border-radius: 999px;
-      background: var(--accent);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
     }
-
-    html[data-style="paper"] .dot {
-      border: 0.7px solid rgba(30, 28, 24, 0.45);
-    }
-
     html[data-style="gothic"] .day-cell.selected .dot {
-      background: #0b0b0d !important;
+      background: #0a0a0c !important;
     }
 
-    .mini-label {
-      display: block;
-      width: 100%;
-      font-size: 9px;
-      line-height: 1.15;
-      color: var(--ink-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      text-align: start;
-      opacity: 0.9;
+    /* Prev / next whisper links right under the grid */
+    .month-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 2px 0;
+      font-size: 11.5px;
+      color: var(--ink-soft);
     }
-    html[data-style="gothic"] .mini-label { display: none; }
-
-    /* Mini prev / next month footer strip (inspired by notebook margin!) */
-    .mini-months {
-      position: relative;
-      z-index: 3;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--pencil);
-      font-size: 10.5px;
-      color: var(--ink-muted);
-    }
-
-    .mini-month-btn {
+    .month-foot button {
       border: 0;
       background: transparent;
-      color: var(--ink-muted);
+      color: var(--ink-soft);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 12px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 4px;
     }
-    .mini-month-btn:hover { color: var(--ink); }
-    .mini-month-btn.next { justify-content: flex-end; }
+    .month-foot button:hover { color: var(--ink); }
 
     /* ======================================================================
-       EVENT DETAIL SHEET (Styled to match notebook / gothic card!)
+       EDITORIAL FILTER & SELECTED DAY ENTRIES (NO generic SaaS cards)
        ====================================================================== */
-    .sheet {
+    .entries-section {
       position: relative;
-      background: var(--paper);
-      color: var(--ink);
-      border-radius: 10px;
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--pencil);
-      transition: background 0.3s ease, color 0.3s ease;
-    }
-
-    html[data-style="paper"] .sheet {
-      border-left: 5px solid var(--cover);
-      background-image:
-        repeating-linear-gradient(
-          to bottom,
-          transparent 0px,
-          transparent 27px,
-          rgba(68, 63, 55, 0.08) 28px
-        );
-    }
-
-    html[data-style="gothic"] .sheet {
-      border-radius: 4px;
-      border: 1px solid rgba(223, 211, 181, 0.44);
-      box-shadow: inset 0 0 0 3px #0a0a0c, inset 0 0 0 4px rgba(223, 211, 181, 0.2), var(--shadow);
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 9px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--pencil);
-    }
-
-    .panel-date {
-      font-size: 15.5px;
-      font-weight: 700;
-    }
-
-    html[data-style="gothic"] .panel-date {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-style: italic;
-    }
-
-    .panel-alt {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-
-    .count-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--pencil);
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    .event-list {
+      z-index: 3;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--rule);
     }
 
-    .event-card {
+    .day-header {
       display: flex;
-      gap: 10px;
-      padding: 10px 11px;
-      border-radius: 8px;
-      background: var(--paper-2);
-      border: 1px solid var(--pencil);
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    html[data-style="gothic"] .event-card {
-      border-radius: 2px;
-      background: rgba(223, 211, 181, 0.04);
-      border-color: rgba(223, 211, 181, 0.28);
+    .day-main {
+      font-family: var(--font-display-fa);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    html[lang="en"] .day-main {
+      font-family: var(--font-en);
+      font-style: italic;
+      font-size: 22px;
     }
 
-    .event-bar {
-      width: 3.5px;
-      border-radius: 99px;
-      flex-shrink: 0;
+    .day-alt {
+      font-size: 11.5px;
+      color: var(--ink-soft);
     }
 
-    .event-body { flex: 1; min-width: 0; }
-
-    .event-meta {
+    .cat-links {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 3px;
+      gap: 11px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 3px;
     }
+    .cat-links::-webkit-scrollbar { display: none; }
 
-    .cat-tag {
-      font-size: 10px;
+    .cat-link {
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 0;
+      border-bottom: 1.5px solid transparent;
+    }
+    .cat-link .c-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .cat-link.active {
+      color: var(--ink);
       font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 999px;
-      color: #fff;
+      border-bottom-color: var(--rule-strong);
     }
 
-    .time-tag {
-      font-size: 11px;
-      color: var(--ink-muted);
+    .entry-list {
+      display: flex;
+      flex-direction: column;
     }
 
-    .event-title {
-      font-size: 14px;
+    .entry-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 2px;
+      border-bottom: 1px dashed var(--ink-faint);
+    }
+    .entry-row:last-child { border-bottom: 0; }
+
+    .entry-mark {
+      width: 3px;
+      align-self: stretch;
+      min-height: 18px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .entry-body { flex: 1; min-width: 0; }
+
+    .entry-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .entry-title {
+      font-size: 14.5px;
       font-weight: 700;
+      line-height: 1.35;
       word-break: break-word;
     }
 
-    .event-desc {
+    .entry-time {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .entry-desc {
       font-size: 12.5px;
-      color: var(--ink-muted);
+      color: var(--ink-soft);
       white-space: pre-wrap;
       word-break: break-word;
       margin-top: 2px;
     }
 
-    .event-foot {
-      margin-top: 5px;
+    .entry-meta {
+      margin-top: 3px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 10.5px;
-      color: var(--ink-muted);
+      font-size: 11px;
+      color: var(--ink-soft);
     }
 
-    .del-btn {
-      border: 1px solid rgba(180, 60, 50, 0.45);
-      background: rgba(180, 60, 50, 0.1);
-      color: #b43c32;
-      font-family: var(--font-fa);
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
+    .del-link {
+      border: 0;
+      background: transparent;
+      color: var(--weekend);
+      font-family: inherit;
+      font-size: 11px;
+      text-decoration: underline;
       cursor: pointer;
     }
 
-    html[data-style="gothic"] .del-btn { color: #e2958e; border-color: rgba(226, 149, 142, 0.45); }
-
-    .empty-state {
+    .empty-note {
+      padding: 16px 4px;
       text-align: center;
-      padding: 18px 10px;
-      color: var(--ink-muted);
-      font-size: 12.5px;
+      font-family: var(--font-display-fa);
+      font-style: italic;
+      font-size: 14.5px;
+      color: var(--ink-soft);
     }
 
-    .status-line {
-      text-align: center;
-      font-size: 11px;
-      color: var(--ink-muted);
-      padding: 6px 0 0;
-    }
-
-    /* Search */
-    .search-box {
+    .search-line {
       width: 100%;
-      border: 1px solid var(--pencil);
-      background: var(--paper);
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      background: transparent;
       color: var(--ink);
-      font-family: var(--font-fa);
-      font-size: 13px;
-      padding: 9px 13px;
-      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 6px 2px;
       outline: none;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
+    }
+
+    /* ======================================================================
+       SIGNATURE EYE + KOI LOGO FOOTER (melts right into paper or obsidian!)
+       ====================================================================== */
+    .colophon {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0 4px;
+      margin-top: auto;
+    }
+
+    .colophon-rule {
+      width: 56px;
+      height: 1px;
+      background: var(--rule);
+      margin-bottom: 12px;
+    }
+
+    .colophon img {
+      width: 122px;
+      height: auto;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+
+    html[data-style="paper"] .colophon img {
+      mix-blend-mode: multiply;
+      opacity: 0.88;
+      filter: contrast(1.05);
+    }
+
+    html[data-style="gothic"] .colophon img {
+      filter: invert(0.9) sepia(0.24) saturate(0.85) brightness(0.94);
+      opacity: 0.9;
     }
 
     /* Admin FAB */
@@ -911,20 +709,20 @@
       inset-inline-end: 16px;
       display: none;
       align-items: center;
-      gap: 6px;
-      border: 1px solid var(--pencil-strong);
-      background: var(--accent);
-      color: var(--accent-text);
-      font-family: var(--font-fa);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 11px 18px;
-      border-radius: 999px;
-      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.55);
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 50%;
+      background: var(--accent-ink);
+      color: var(--accent-fg);
+      font-size: 24px;
+      line-height: 1;
       cursor: pointer;
       z-index: 30;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     }
-    .fab.show { display: inline-flex; }
+    .fab.show { display: grid; }
 
     /* Modal */
     .modal-backdrop {
@@ -936,54 +734,57 @@
       align-items: flex-end;
       justify-content: center;
       z-index: 50;
-      padding: 12px;
+      padding: 10px;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
-      max-width: 520px;
-      background: var(--paper);
+      max-width: 440px;
+      background: var(--surface);
       color: var(--ink);
-      border: 1px solid var(--pencil-strong);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 24px 48px -12px rgba(0,0,0,0.5);
-      max-height: 90vh;
+      border: 1px solid var(--rule-strong);
+      border-radius: 10px;
+      padding: 18px 16px;
+      max-height: 90dvh;
       overflow-y: auto;
     }
 
-    .modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .modal h2 {
+      font-family: var(--font-display-fa);
+      font-size: 21px;
+      margin-bottom: 12px;
+    }
+
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); margin-bottom: 4px; }
+    .field label { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 3px; }
     .field input, .field select, .field textarea {
       width: 100%;
-      border: 1px solid var(--pencil);
-      background: var(--paper-2);
+      border: 1px solid var(--rule);
+      background: var(--surface-alt);
       color: var(--ink);
-      font-family: var(--font-fa);
-      font-size: 13px;
-      padding: 9px 11px;
-      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border-radius: 6px;
       outline: none;
     }
-    .field textarea { min-height: 74px; resize: vertical; }
-    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .field textarea { min-height: 70px; resize: vertical; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
     .btn-primary {
-      flex: 1; border: 0; background: var(--accent); color: var(--accent-text);
-      font-family: var(--font-fa); font-size: 13px; font-weight: 700; padding: 10px; border-radius: 9px; cursor: pointer;
+      flex: 1; border: 0; background: var(--accent-ink); color: var(--accent-fg);
+      font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 9px; border-radius: 6px; cursor: pointer;
     }
     .btn-secondary {
-      border: 1px solid var(--pencil); background: transparent; color: var(--ink);
-      font-family: var(--font-fa); font-size: 13px; font-weight: 600; padding: 10px 15px; border-radius: 9px; cursor: pointer;
+      border: 1px solid var(--rule); background: transparent; color: var(--ink);
+      font-family: inherit; font-size: 13.5px; padding: 9px 14px; border-radius: 6px; cursor: pointer;
     }
 
     .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px);
-      background: #1c1b18; color: #f6f2e9; font-size: 12px; font-weight: 600;
-      padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(223, 211, 181, 0.35);
-      transition: transform 0.22s ease; z-index: 99; pointer-events: none;
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%) translateY(-70px);
+      background: var(--accent-ink); color: var(--accent-fg); font-size: 12.5px;
+      padding: 6px 14px; border-radius: 999px; transition: transform 0.2s ease; z-index: 99; pointer-events: none;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -991,124 +792,91 @@
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Top floating controls -->
-    <header class="topbar">
-      <div class="brand-mini" id="appTitle">Countycal</div>
-      <div class="topbar-right">
-        <!-- Style Switcher: Paper Notebook / Gothic Lace -->
-        <div class="pill-switch" role="tablist" aria-label="Style mode">
-          <button id="btnPaper" class="active" type="button">دفترچه</button>
-          <button id="btnGothic" type="button">گاثیک</button>
-        </div>
-        <!-- Calendar Switcher: Jalali / Gregorian -->
-        <div class="pill-switch" role="tablist" aria-label="Calendar mode">
-          <button id="btnJalali" class="active" type="button">شمسی</button>
-          <button id="btnGreg" type="button">میلادی</button>
-        </div>
+  <main class="shell">
+    <!-- Paper binding stitch dots -->
+    <div class="binding-holes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+    <!-- Gothic lace filigree border & corner ornaments -->
+    <div class="lace-border"></div>
+    <svg class="corner tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M2 22 L2 8 Q2 2 8 2 L22 2" /><circle cx="7.5" cy="7.5" r="1.8" fill="currentColor" />
+    </svg>
+    <svg class="corner tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M2 22 L2 8 Q2 2 8 2 L22 2" /><circle cx="7.5" cy="7.5" r="1.8" fill="currentColor" />
+    </svg>
+    <svg class="corner bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M2 22 L2 8 Q2 2 8 2 L22 2" /><circle cx="7.5" cy="7.5" r="1.8" fill="currentColor" />
+    </svg>
+    <svg class="corner br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M2 22 L2 8 Q2 2 8 2 L22 2" /><circle cx="7.5" cy="7.5" r="1.8" fill="currentColor" />
+    </svg>
+
+    <!-- Quiet utility strip: no brand text, no clunky style labels -->
+    <header class="util-bar">
+      <div class="util-group">
+        <button id="tabCal" class="quiet-btn active" type="button">تقویم</button>
+        <button id="tabAgenda" class="quiet-btn" type="button">پیش‌رو</button>
+      </div>
+      <div class="util-group">
+        <button id="btnToday" class="quiet-btn" type="button">امروز</button>
+        <button id="btnCalMode" class="quiet-btn" type="button" title="Toggle Jalali / Gregorian">میلادی</button>
+        <button id="btnStyleIcon" class="icon-toggle" type="button" aria-label="Switch style"></button>
       </div>
     </header>
 
-    <!-- View Tabs -->
-    <div class="controls-strip">
-      <div class="tabs">
-        <button id="tabCal" class="active" type="button">تقویم</button>
-        <button id="tabAgenda" type="button">پیش‌رو</button>
-      </div>
-      <button id="btnToday" class="today-chip" type="button" style="color:#f6f2e9;border-color:rgba(255,255,255,0.28);background:rgba(20,20,20,0.25);">امروز</button>
-    </div>
-
-    <!-- Category filters -->
-    <div class="filters" id="filterBar"></div>
-
-    <!-- Calendar View -->
+    <!-- Calendar View with TRUE 3D Page-Flip -->
     <section id="viewCal">
-      <div class="stage">
-        <div class="notebook" id="notebookCard">
-          <!-- Paper notebook details -->
-          <div class="ribbon"></div>
-          <div class="gutter"></div>
-
-          <!-- Gothic lace overlay + corner flourishes -->
-          <div class="lace-frame"></div>
-          <svg class="corner-orn tl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-            <path d="M2 22 L2 8 Q2 2 8 2 L22 2" />
-            <path d="M6 16 Q6 6 16 6" stroke-opacity="0.65" />
-            <circle cx="8" cy="8" r="2" fill="currentColor" />
-          </svg>
-          <svg class="corner-orn tr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-            <path d="M2 22 L2 8 Q2 2 8 2 L22 2" />
-            <path d="M6 16 Q6 6 16 6" stroke-opacity="0.65" />
-            <circle cx="8" cy="8" r="2" fill="currentColor" />
-          </svg>
-          <svg class="corner-orn bl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-            <path d="M2 22 L2 8 Q2 2 8 2 L22 2" />
-            <path d="M6 16 Q6 6 16 6" stroke-opacity="0.65" />
-            <circle cx="8" cy="8" r="2" fill="currentColor" />
-          </svg>
-          <svg class="corner-orn br" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-            <path d="M2 22 L2 8 Q2 2 8 2 L22 2" />
-            <path d="M6 16 Q6 6 16 6" stroke-opacity="0.65" />
-            <circle cx="8" cy="8" r="2" fill="currentColor" />
-          </svg>
-
-          <!-- Calendar Month Header -->
-          <div class="cal-head">
-            <button id="btnPrev" class="nav-btn" type="button" aria-label="Previous month">›</button>
-            <div class="month-hero">
-              <div class="month-num" id="monthNum">—</div>
-              <div class="month-labels">
-                <div class="cal-title" id="calTitle">—</div>
-                <div class="cal-sub" id="calSub">—</div>
-              </div>
+      <div class="flip-viewport" id="flipViewport">
+        <div class="page-sheet" id="pageSheet">
+          <div class="month-head">
+            <button id="btnPrev" class="arrow-btn" type="button" aria-label="Previous month">›</button>
+            <div class="month-center">
+              <div class="month-title" id="calTitle">—</div>
+              <div class="month-sub" id="calSub">—</div>
             </div>
-            <button id="btnNext" class="nav-btn" type="button" aria-label="Next month">‹</button>
+            <button id="btnNext" class="arrow-btn" type="button" aria-label="Next month">‹</button>
           </div>
 
           <div class="weekdays" id="weekdays"></div>
           <div class="days-grid" id="daysGrid"></div>
 
-          <div class="mini-months">
-            <button id="miniPrev" class="mini-month-btn" type="button">← —</button>
-            <button id="miniNext" class="mini-month-btn next" type="button">— →</button>
+          <div class="month-foot">
+            <button id="miniPrev" type="button">—</button>
+            <button id="miniNext" type="button">—</button>
           </div>
-          <div class="status-line hidden" id="loadingLine">در حال ورق زدن...</div>
         </div>
-      </div>
-
-      <!-- Selected Day Sheet -->
-      <div class="sheet">
-        <div class="panel-head">
-          <div>
-            <div class="panel-date" id="selDateMain">—</div>
-            <div class="panel-alt" id="selDateAlt">—</div>
-          </div>
-          <span class="count-badge" id="selCount">۰ رویداد</span>
-        </div>
-        <div class="event-list" id="dayEvents"></div>
       </div>
     </section>
 
-    <!-- Upcoming / Agenda View -->
-    <section id="viewAgenda" class="hidden">
-      <input id="searchInput" class="search-box" type="search" placeholder="جستجو در عنوان یا توضیحات..." />
-      <div class="sheet">
-        <div class="event-list" id="agendaList"></div>
+    <!-- Entries / Selected Day OR Agenda -->
+    <section class="entries-section" id="entriesSection">
+      <div id="dayHeadWrap" class="day-header">
+        <div class="day-main" id="selDateMain">—</div>
+        <div class="day-alt" id="selDateAlt">—</div>
       </div>
+      <input id="searchInput" class="search-line hidden" type="search" placeholder="جستجو..." />
+      <div class="cat-links" id="filterBar"></div>
+      <div class="entry-list" id="entryList"></div>
     </section>
-  </div>
 
-  <!-- Admin FAB -->
-  <button id="fabAdd" class="fab" type="button">+ افزودن رویداد</button>
+    <!-- Signature Eye + Koi Logo Footer -->
+    <footer class="colophon">
+      <div class="colophon-rule"></div>
+      <img src="./logo.webp" alt="" width="122" height="98" loading="eager" decoding="async" />
+    </footer>
+  </main>
+
+  <!-- Admin FAB (+) -->
+  <button id="fabAdd" class="fab" type="button" aria-label="Add event">+</button>
 
   <!-- Admin Event Modal -->
   <div id="eventModal" class="modal-backdrop">
     <div class="modal">
-      <h2 id="modalTitle">افزودن رویداد جدید</h2>
+      <h2 id="modalTitle">رویداد جدید</h2>
       <form id="eventForm">
         <div class="field">
-          <label for="fTitle">عنوان رویداد *</label>
-          <input id="fTitle" type="text" required maxlength="140" placeholder="مثلاً: جلسه ماهانه جامعه" />
+          <label for="fTitle">عنوان *</label>
+          <input id="fTitle" type="text" required maxlength="140" />
         </div>
         <div class="field-row">
           <div class="field">
@@ -1116,12 +884,12 @@
             <input id="fDate" type="date" required />
           </div>
           <div class="field">
-            <label for="fTime">ساعت (اختیاری)</label>
+            <label for="fTime">ساعت</label>
             <input id="fTime" type="time" />
           </div>
         </div>
         <div class="field">
-          <label for="fCat">دسته‌بندی</label>
+          <label for="fCat">دسته</label>
           <select id="fCat">
             <option value="event">رویداد</option>
             <option value="meeting">جلسه</option>
@@ -1131,12 +899,12 @@
           </select>
         </div>
         <div class="field">
-          <label for="fDesc">توضیحات (اختیاری)</label>
-          <textarea id="fDesc" maxlength="1000" placeholder="جزئیات، لینک یا مکان برگزاری..."></textarea>
+          <label for="fDesc">توضیحات</label>
+          <textarea id="fDesc" maxlength="1000"></textarea>
         </div>
         <div class="modal-actions">
           <button class="btn-secondary" id="btnCancelModal" type="button">انصراف</button>
-          <button class="btn-primary" id="btnSaveEvent" type="submit">ثبت رویداد</button>
+          <button class="btn-primary" id="btnSaveEvent" type="submit">ثبت</button>
         </div>
       </form>
     </div>
@@ -1145,9 +913,6 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // =========================================================================
-    // CONFIG — Public read-only anon key (RLS enforced: SELECT only on events)
-    // =========================================================================
     const SUPABASE_URL = 'https://cmlgyazujdubucbidpqb.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNtbGd5YXp1amR1YnVjYmlkcHFiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzUyMzUsImV4cCI6MjExMzYxMTIzNX0.ULALa4HOlDjq2XKI1pyCPk-vzOl6-lFJoSJ5NK-G09A';
     const EVENTS_API_URL = `${SUPABASE_URL}/functions/v1/events-api`;
@@ -1156,21 +921,22 @@
       event:    { fa: 'رویداد',  en: 'Event',    color: '#3b6a9e' },
       meeting:  { fa: 'جلسه',    en: 'Meeting',  color: '#6d548e' },
       occasion: { fa: 'مناسبت',  en: 'Occasion', color: '#3b7a62' },
-      urgent:   { fa: 'فوری',    en: 'Urgent',   color: '#a84239' },
-      notice:   { fa: 'اطلاعیه', en: 'Notice',   color: '#b07b32' },
+      urgent:   { fa: 'فوری',    en: 'Urgent',   color: '#9e3a31' },
+      notice:   { fa: 'اطلاعیه', en: 'Notice',   color: '#a87630' },
     };
 
     const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
     const G_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const J_WEEKDAYS = ['ش','ی','د','س','چ','پ','ج'];
-    const G_WEEKDAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const G_WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
-    // =========================================================================
-    // JALAALI <-> GREGORIAN CONVERSION (exact integer math, 0 dependencies)
-    // =========================================================================
+    // Icons for the discreet style toggle (no words!)
+    const ICON_MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`;
+    const ICON_PAGE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>`;
+
+    // Exact Jalaali <-> Gregorian integer conversion
     const div = (a, b) => ~~(a / b);
     const mod = (a, b) => a - ~~(a / b) * b;
-
     function jalCal(jy) {
       const breaks = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
       const gy = jy + 621;
@@ -1191,44 +957,27 @@
       if (leap === -1) leap = 4;
       return { leap, gy, march };
     }
-
     function g2d(gy, gm, gd) {
       let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4)
         + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
       return d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
     }
-
     function d2g(jdn) {
       let j = 4 * jdn + 139361631;
       j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
       const i = div(mod(j, 1461), 4) * 5 + 308;
-      return {
-        gd: div(mod(i, 153), 5) + 1,
-        gm: mod(div(i, 153), 12) + 1,
-        gy: div(j, 1461) - 100100 + div(8 - (mod(div(i, 153), 12) + 1), 6),
-      };
+      return { gd: div(mod(i, 153), 5) + 1, gm: mod(div(i, 153), 12) + 1, gy: div(j, 1461) - 100100 + div(8 - (mod(div(i, 153), 12) + 1), 6) };
     }
-
-    function j2d(jy, jm, jd) {
-      const r = jalCal(jy);
-      return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
-    }
-
+    function j2d(jy, jm, jd) { const r = jalCal(jy); return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1; }
     function d2j(jdn) {
       const gy = d2g(jdn).gy;
       let jy = gy - 621;
       const r = jalCal(jy);
       let k = jdn - g2d(gy, 3, r.march);
-      if (k >= 0) {
-        if (k <= 185) return { jy, jm: 1 + div(k, 31), jd: mod(k, 31) + 1 };
-        k -= 186;
-      } else {
-        jy -= 1; k += 179;
-        if (r.leap === 1) k += 1;
-      }
+      if (k >= 0) { if (k <= 185) return { jy, jm: 1 + div(k, 31), jd: mod(k, 31) + 1 }; k -= 186; }
+      else { jy -= 1; k += 179; if (r.leap === 1) k += 1; }
       return { jy, jm: 7 + div(k, 30), jd: mod(k, 30) + 1 };
     }
-
     const toJalali = (gy, gm, gd) => d2j(g2d(gy, gm, gd));
     const toGregorian = (jy, jm, jd) => d2g(j2d(jy, jm, jd));
     const isLeapJ = (jy) => jalCal(jy).leap === 0;
@@ -1239,19 +988,15 @@
     const faNum = (v) => String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    // =========================================================================
-    // STATE
-    // =========================================================================
     const now = new Date();
     const todayISO = toISO(now.getFullYear(), now.getMonth() + 1, now.getDate());
     const todayJ = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
-
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
 
     const state = {
-      style: localStorage.getItem('cc_style') || 'paper', // 'paper' | 'gothic'
-      mode: localStorage.getItem('cc_mode') || 'jalali',  // 'jalali' | 'gregorian'
+      style: localStorage.getItem('cc_style') || 'paper',
+      mode: localStorage.getItem('cc_mode') || 'jalali',
       view: 'cal',
       filter: 'all',
       search: '',
@@ -1268,30 +1013,23 @@
 
     const CACHE_TTL_MS = 60_000;
 
-    // =========================================================================
-    // STYLE & LOCALE
-    // =========================================================================
     function applyStyle() {
       document.documentElement.setAttribute('data-style', state.style);
-      document.getElementById('btnPaper').classList.toggle('active', state.style === 'paper');
-      document.getElementById('btnGothic').classList.toggle('active', state.style === 'gothic');
+      document.getElementById('btnStyleIcon').innerHTML = state.style === 'paper' ? ICON_MOON : ICON_PAGE;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.content = state.style === 'gothic' ? '#070708' : '#7e807b';
+      if (meta) meta.content = state.style === 'gothic' ? '#070709' : '#f3ede0';
     }
 
     function applyLocale() {
       const isJ = state.mode === 'jalali';
       document.documentElement.dir = isJ ? 'rtl' : 'ltr';
       document.documentElement.lang = isJ ? 'fa' : 'en';
-      document.getElementById('btnJalali').classList.toggle('active', isJ);
-      document.getElementById('btnGreg').classList.toggle('active', !isJ);
-      document.getElementById('btnPaper').textContent = isJ ? 'دفترچه' : 'Paper';
-      document.getElementById('btnGothic').textContent = isJ ? 'گاثیک' : 'Gothic';
+      document.title = isJ ? 'تقویم' : 'Calendar';
       document.getElementById('tabCal').textContent = isJ ? 'تقویم' : 'Calendar';
       document.getElementById('tabAgenda').textContent = isJ ? 'پیش‌رو' : 'Upcoming';
       document.getElementById('btnToday').textContent = isJ ? 'امروز' : 'Today';
-      document.getElementById('searchInput').placeholder = isJ ? 'جستجو در عنوان یا توضیحات...' : 'Search title or description...';
-      document.getElementById('fabAdd').textContent = isJ ? '+ افزودن رویداد' : '+ Add Event';
+      document.getElementById('btnCalMode').textContent = isJ ? 'میلادی' : 'شمسی';
+      document.getElementById('searchInput').placeholder = isJ ? 'جستجو...' : 'Search...';
       document.getElementById('btnPrev').textContent = isJ ? '›' : '‹';
       document.getElementById('btnNext').textContent = isJ ? '‹' : '›';
     }
@@ -1302,20 +1040,34 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
-    // Trigger page flip animation on month switch
-    function animateFlip(direction) {
-      const card = document.getElementById('notebookCard');
-      card.classList.remove('flip-next', 'flip-prev');
-      void card.offsetWidth; // force reflow
-      card.classList.add(direction > 0 ? 'flip-next' : 'flip-prev');
+    // REAL 2-LAYER PHYSICAL PAGE TURN:
+    // Clones the current rendered sheet, swings it over in 3D, revealing the new month underneath!
+    function performPageFlip(direction) {
+      const vp = document.getElementById('flipViewport');
+      const sheet = document.getElementById('pageSheet');
+      const prevOverlay = vp.querySelector('.page-flip-overlay');
+      if (prevOverlay) prevOverlay.remove();
+
+      const clone = sheet.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      clone.className = 'page-flip-overlay ' + (
+        state.mode === 'jalali'
+          ? (direction > 0 ? 'turn-right' : 'turn-left')
+          : (direction > 0 ? 'turn-left' : 'turn-right')
+      );
+      vp.appendChild(clone);
+
+      sheet.classList.remove('reveal');
+      void sheet.offsetWidth;
+      sheet.classList.add('reveal');
+
+      setTimeout(() => clone.remove(), 580);
     }
 
-    // =========================================================================
-    // DATA FETCHING (Cached public Supabase REST API)
-    // =========================================================================
     async function fetchEventsRange(fromISO, toISO, force = false) {
       const key = `${fromISO}:${toISO}`;
       const hit = state.cache.get(key);
@@ -1335,78 +1087,68 @@
         const len = jMonthLen(state.jYear, state.jMonth);
         const s = toGregorian(state.jYear, state.jMonth, 1);
         const e = toGregorian(state.jYear, state.jMonth, len);
-        return { from: toISO(s.gy, s.gm, s.gd), to: toISO(e.gy, e.gm, e.gd), len };
+        return { from: toISO(s.gy, s.gm, s.gd), to: toISO(e.gy, e.gm, e.gd) };
       } else {
         const len = gMonthLen(state.gYear, state.gMonth);
-        return { from: toISO(state.gYear, state.gMonth, 1), to: toISO(state.gYear, state.gMonth, len), len };
+        return { from: toISO(state.gYear, state.gMonth, 1), to: toISO(state.gYear, state.gMonth, len) };
       }
     }
 
     async function loadMonth(force = false) {
-      const loading = document.getElementById('loadingLine');
-      loading.classList.remove('hidden');
+      // Immediately render structure (with cached events if any) so page-flip feels instantaneous!
+      renderCalendar();
+      renderEntries();
       try {
         const { from, to } = activeMonthBounds();
         state.events = await fetchEventsRange(from, to, force);
         renderCalendar();
-        renderDayEvents();
+        renderEntries();
       } catch (_) {
-        toast(state.mode === 'jalali' ? 'خطا در دریافت رویدادها' : 'Failed to load events');
-      } finally {
-        loading.classList.add('hidden');
+        toast(state.mode === 'jalali' ? 'خطا در دریافت رویدادها' : 'Load error');
       }
     }
 
     async function loadUpcoming(force = false) {
-      const list = document.getElementById('agendaList');
-      list.innerHTML = `<div class="status-line">${state.mode === 'jalali' ? 'در حال بارگذاری...' : 'Loading...'}</div>`;
       try {
         const dEnd = new Date(now.getTime() + 180 * 86400_000);
         const to = toISO(dEnd.getFullYear(), dEnd.getMonth() + 1, dEnd.getDate());
         state.upcoming = await fetchEventsRange(todayISO, to, force);
-        renderAgenda();
+        renderEntries();
       } catch (_) {
-        list.innerHTML = `<div class="empty-state">${state.mode === 'jalali' ? 'خطا در بارگذاری' : 'Load error'}</div>`;
+        toast(state.mode === 'jalali' ? 'خطا در بارگذاری' : 'Load error');
       }
     }
 
     async function checkAdmin() {
       if (!tg || !tg.initData) return;
       try {
-        const res = await fetch(`${EVENTS_API_URL}?action=me`, {
-          headers: { 'X-Telegram-Init-Data': tg.initData },
-        });
+        const res = await fetch(`${EVENTS_API_URL}?action=me`, { headers: { 'X-Telegram-Init-Data': tg.initData } });
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.isAdmin) {
           state.isAdmin = true;
           document.getElementById('fabAdd').classList.add('show');
-          renderDayEvents();
-          if (state.view === 'agenda') renderAgenda();
+          renderEntries();
         }
       } catch (_) {}
     }
 
-    // =========================================================================
-    // RENDERING
-    // =========================================================================
     function renderFilters() {
       const bar = document.getElementById('filterBar');
       const isJ = state.mode === 'jalali';
-      let html = `<button type="button" class="chip ${state.filter === 'all' ? 'active' : ''}" data-cat="all">${isJ ? 'همه' : 'All'}</button>`;
+      let html = `<button type="button" class="cat-link ${state.filter === 'all' ? 'active' : ''}" data-cat="all">${isJ ? 'همه' : 'All'}</button>`;
       for (const [k, v] of Object.entries(CATEGORIES)) {
-        html += `<button type="button" class="chip ${state.filter === k ? 'active' : ''}" data-cat="${k}">
+        html += `<button type="button" class="cat-link ${state.filter === k ? 'active' : ''}" data-cat="${k}">
           <span class="c-dot" style="background:${v.color}"></span>${isJ ? v.fa : v.en}
         </button>`;
       }
       bar.innerHTML = html;
-      bar.querySelectorAll('.chip').forEach(btn => {
+      bar.querySelectorAll('.cat-link').forEach(btn => {
         btn.onclick = () => {
           state.filter = btn.dataset.cat;
           renderFilters();
           renderCalendar();
-          renderDayEvents();
-          if (state.view === 'agenda') renderAgenda();
+          renderEntries();
         };
       });
     }
@@ -1422,9 +1164,10 @@
       });
     }
 
+    const TODAY_RING_SVG = `<svg class="today-ring" viewBox="0 0 36 30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M19 3 C29 3, 34 9, 33 16 C32 23, 24 27, 15 26 C6 25, 2 19, 3 12 C4 6, 12 2, 22 4"/></svg>`;
+
     function renderCalendar() {
       const isJ = state.mode === 'jalali';
-      const numEl = document.getElementById('monthNum');
       const titleEl = document.getElementById('calTitle');
       const subEl = document.getElementById('calSub');
       const wdEl = document.getElementById('weekdays');
@@ -1439,15 +1182,13 @@
       }
 
       if (isJ) {
-        numEl.textContent = faNum(String(state.jMonth).padStart(2, '0'));
         titleEl.textContent = `${J_MONTHS[state.jMonth - 1]} ${faNum(state.jYear)}`;
         const len = jMonthLen(state.jYear, state.jMonth);
         const gs = toGregorian(state.jYear, state.jMonth, 1);
         const ge = toGregorian(state.jYear, state.jMonth, len);
         subEl.textContent = gs.gm === ge.gm
           ? `${G_MONTHS[gs.gm - 1]} ${gs.gy}`
-          : `${G_MONTHS[gs.gm - 1]} / ${G_MONTHS[ge.gm - 1]} ${ge.gy}`;
-
+          : `${G_MONTHS[gs.gm - 1]} – ${G_MONTHS[ge.gm - 1]} ${ge.gy}`;
         const pm = state.jMonth === 1 ? 12 : state.jMonth - 1;
         const nm = state.jMonth === 12 ? 1 : state.jMonth + 1;
         miniPrev.textContent = `‹ ${J_MONTHS[pm - 1]}`;
@@ -1465,27 +1206,24 @@
           const isSel = iso === state.selectedISO;
           const isWknd = (firstDay + d - 1) % 7 === 6;
           const evs = byDate.get(iso) || [];
-          const dots = evs.slice(0, 4).map(e => `<span class="dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#3b6a9e'}"></span>`).join('');
-          const firstTitle = evs.length ? `<span class="mini-label">${esc(evs[0].title)}</span>` : '';
-          cells += `<button type="button" class="day-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
+          const dots = evs.slice(0, 3).map(e => `<span class="dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#3b6a9e'}"></span>`).join('');
+          cells += `<button type="button" class="day-cell ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
+            ${isToday ? TODAY_RING_SVG : ''}
             <span class="num">${faNum(d)}</span>
-            ${firstTitle}
-            <span class="cell-marks">${dots}</span>
+            <span class="cell-dots">${dots}</span>
           </button>`;
         }
         const rem = (firstDay + len) % 7;
         if (rem !== 0) for (let i = rem; i < 7; i++) cells += `<div class="day-cell empty"></div>`;
         grid.innerHTML = cells;
       } else {
-        numEl.textContent = String(state.gMonth).padStart(2, '0');
         titleEl.textContent = `${G_MONTHS[state.gMonth - 1]} ${state.gYear}`;
         const len = gMonthLen(state.gYear, state.gMonth);
         const js = toJalali(state.gYear, state.gMonth, 1);
         const je = toJalali(state.gYear, state.gMonth, len);
         subEl.textContent = js.jm === je.jm
           ? `${J_MONTHS[js.jm - 1]} ${js.jy}`
-          : `${J_MONTHS[js.jm - 1]} / ${J_MONTHS[je.jm - 1]} ${je.jy}`;
-
+          : `${J_MONTHS[js.jm - 1]} – ${J_MONTHS[je.jm - 1]} ${je.jy}`;
         const pm = state.gMonth === 1 ? 12 : state.gMonth - 1;
         const nm = state.gMonth === 12 ? 1 : state.gMonth + 1;
         miniPrev.textContent = `‹ ${G_MONTHS[pm - 1]}`;
@@ -1503,12 +1241,11 @@
           const dow = (firstDay + d - 1) % 7;
           const isWknd = dow === 0 || dow === 6;
           const evs = byDate.get(iso) || [];
-          const dots = evs.slice(0, 4).map(e => `<span class="dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#3b6a9e'}"></span>`).join('');
-          const firstTitle = evs.length ? `<span class="mini-label">${esc(evs[0].title)}</span>` : '';
-          cells += `<button type="button" class="day-cell ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
+          const dots = evs.slice(0, 3).map(e => `<span class="dot" style="background:${e.color || CATEGORIES[e.category]?.color || '#3b6a9e'}"></span>`).join('');
+          cells += `<button type="button" class="day-cell ${isSel ? 'selected' : ''} ${isWknd ? 'wknd' : ''}" data-iso="${iso}">
+            ${isToday ? TODAY_RING_SVG : ''}
             <span class="num">${d}</span>
-            ${firstTitle}
-            <span class="cell-marks">${dots}</span>
+            <span class="cell-dots">${dots}</span>
           </button>`;
         }
         const rem = (firstDay + len) % 7;
@@ -1520,7 +1257,7 @@
         btn.onclick = () => {
           state.selectedISO = btn.dataset.iso;
           renderCalendar();
-          renderDayEvents();
+          renderEntries();
         };
       });
     }
@@ -1533,92 +1270,80 @@
       return state.mode === 'jalali' ? { main: jStr, alt: gStr } : { main: gStr, alt: jStr };
     }
 
-    function renderEventCard(ev, showDate = false) {
+    function renderEntries() {
       const isJ = state.mode === 'jalali';
-      const cat = CATEGORIES[ev.category] || CATEGORIES.event;
-      const color = ev.color || cat.color;
-      const timeStr = ev.event_time ? (isJ ? faNum(ev.event_time.slice(0, 5)) : ev.event_time.slice(0, 5)) : '';
-      const dateTag = showDate ? `<span class="time-tag">📅 ${formatDatePair(ev.event_date).main}</span>` : '';
-      const delBtn = state.isAdmin ? `<button type="button" class="del-btn" data-del="${ev.id}">${isJ ? 'حذف' : 'Delete'}</button>` : '';
-      return `<article class="event-card">
-        <div class="event-bar" style="background:${esc(color)}"></div>
-        <div class="event-body">
-          <div class="event-meta">
-            <span class="cat-tag" style="background:${esc(color)}">${isJ ? cat.fa : cat.en}</span>
-            ${dateTag}
-            ${timeStr ? `<span class="time-tag">🕒 ${timeStr}</span>` : ''}
-          </div>
-          <div class="event-title">${esc(ev.title)}</div>
-          ${ev.description ? `<div class="event-desc">${esc(ev.description)}</div>` : ''}
-          <div class="event-foot">
-            <span>${ev.created_by_name ? (isJ ? `ثبت: ${esc(ev.created_by_name)}` : `By ${esc(ev.created_by_name)}`) : ''}</span>
-            ${delBtn}
-          </div>
-        </div>
-      </article>`;
-    }
+      const el = document.getElementById('entryList');
+      const dayWrap = document.getElementById('dayHeadWrap');
+      const searchEl = document.getElementById('searchInput');
 
-    function bindDeleteButtons(container) {
-      container.querySelectorAll('.del-btn').forEach(btn => {
+      if (state.view === 'cal') {
+        dayWrap.classList.remove('hidden');
+        searchEl.classList.add('hidden');
+        const pair = formatDatePair(state.selectedISO);
+        document.getElementById('selDateMain').textContent = pair.main;
+        document.getElementById('selDateAlt').textContent = pair.alt;
+        const rows = filterEvents(state.events).filter(ev => ev.event_date === state.selectedISO);
+        if (!rows.length) {
+          el.innerHTML = `<div class="empty-note">${isJ ? 'این روز هنوز سفید است.' : 'A quiet page — no entries.'}</div>`;
+          return;
+        }
+        el.innerHTML = rows.map(ev => rowHtml(ev, false)).join('');
+      } else {
+        dayWrap.classList.add('hidden');
+        searchEl.classList.remove('hidden');
+        const rows = filterEvents(state.upcoming);
+        if (!rows.length) {
+          el.innerHTML = `<div class="empty-note">${isJ ? 'رویداد پیش‌رویی ثبت نشده.' : 'No upcoming entries.'}</div>`;
+          return;
+        }
+        el.innerHTML = rows.map(ev => rowHtml(ev, true)).join('');
+      }
+
+      el.querySelectorAll('.del-link').forEach(btn => {
         btn.onclick = async () => {
           const id = btn.dataset.del;
-          if (!confirm(state.mode === 'jalali' ? 'این رویداد حذف شود؟' : 'Delete this event?')) return;
+          if (!confirm(isJ ? 'این رویداد حذف شود؟' : 'Delete this entry?')) return;
           try {
             const res = await fetch(`${EVENTS_API_URL}?id=${encodeURIComponent(id)}`, {
-              method: 'DELETE',
-              headers: { 'X-Telegram-Init-Data': tg.initData },
+              method: 'DELETE', headers: { 'X-Telegram-Init-Data': tg.initData },
             });
-            if (!res.ok) throw new Error('Delete failed');
+            if (!res.ok) throw new Error();
             state.cache.clear();
-            toast(state.mode === 'jalali' ? 'رویداد حذف شد' : 'Event deleted');
+            toast(isJ ? 'حذف شد' : 'Deleted');
             await loadMonth(true);
             if (state.view === 'agenda') await loadUpcoming(true);
           } catch (_) {
-            toast(state.mode === 'jalali' ? 'خطا در حذف رویداد' : 'Failed to delete');
+            toast(isJ ? 'خطا در حذف' : 'Delete failed');
           }
         };
       });
     }
 
-    function renderDayEvents() {
-      const pair = formatDatePair(state.selectedISO);
-      document.getElementById('selDateMain').textContent = pair.main;
-      document.getElementById('selDateAlt').textContent = pair.alt;
-
-      const list = filterEvents(state.events).filter(ev => ev.event_date === state.selectedISO);
-      document.getElementById('selCount').textContent = state.mode === 'jalali'
-        ? `${faNum(list.length)} رویداد`
-        : `${list.length} event${list.length === 1 ? '' : 's'}`;
-
-      const el = document.getElementById('dayEvents');
-      if (!list.length) {
-        el.innerHTML = `<div class="empty-state">
-          ${state.mode === 'jalali' ? 'این صفحه هنوز خالی است — رویدادی ثبت نشده.' : 'Nothing inked for this date yet.'}
-        </div>`;
-        return;
-      }
-      el.innerHTML = list.map(ev => renderEventCard(ev, false)).join('');
-      bindDeleteButtons(el);
+    function rowHtml(ev, showDate) {
+      const isJ = state.mode === 'jalali';
+      const cat = CATEGORIES[ev.category] || CATEGORIES.event;
+      const color = ev.color || cat.color;
+      const timeStr = ev.event_time ? (isJ ? faNum(ev.event_time.slice(0, 5)) : ev.event_time.slice(0, 5)) : '';
+      const dateStr = showDate ? formatDatePair(ev.event_date).main : '';
+      const metaRight = [dateStr, timeStr].filter(Boolean).join(' · ');
+      return `<article class="entry-row">
+        <div class="entry-mark" style="background:${esc(color)}"></div>
+        <div class="entry-body">
+          <div class="entry-top">
+            <div class="entry-title">${esc(ev.title)}</div>
+            ${metaRight ? `<span class="entry-time">${metaRight}</span>` : ''}
+          </div>
+          ${ev.description ? `<div class="entry-desc">${esc(ev.description)}</div>` : ''}
+          <div class="entry-meta">
+            <span>${isJ ? cat.fa : cat.en}${ev.created_by_name ? ` — ${esc(ev.created_by_name)}` : ''}</span>
+            ${state.isAdmin ? `<button type="button" class="del-link" data-del="${ev.id}">${isJ ? 'حذف' : 'Delete'}</button>` : ''}
+          </div>
+        </div>
+      </article>`;
     }
 
-    function renderAgenda() {
-      const list = filterEvents(state.upcoming);
-      const el = document.getElementById('agendaList');
-      if (!list.length) {
-        el.innerHTML = `<div class="empty-state">
-          ${state.mode === 'jalali' ? 'رویداد پیش‌رویی یافت نشد.' : 'No upcoming events found.'}
-        </div>`;
-        return;
-      }
-      el.innerHTML = list.map(ev => renderEventCard(ev, true)).join('');
-      bindDeleteButtons(el);
-    }
-
-    // =========================================================================
-    // NAVIGATION & EVENTS
-    // =========================================================================
     function stepMonth(delta) {
-      animateFlip(delta);
+      performPageFlip(delta);
       if (state.mode === 'jalali') {
         state.jMonth += delta;
         if (state.jMonth > 12) { state.jMonth = 1; state.jYear++; }
@@ -1631,77 +1356,67 @@
       loadMonth();
     }
 
-    function goToday() {
-      animateFlip(0);
-      state.selectedISO = todayISO;
-      state.jYear = todayJ.jy; state.jMonth = todayJ.jm;
-      state.gYear = now.getFullYear(); state.gMonth = now.getMonth() + 1;
-      loadMonth();
-    }
-
-    function setStyle(s) {
-      state.style = s;
-      localStorage.setItem('cc_style', s);
-      applyStyle();
-    }
-
-    function setMode(mode) {
-      if (state.mode === mode) return;
-      state.mode = mode;
-      localStorage.setItem('cc_mode', mode);
-      const { gy, gm, gd } = parseISO(state.selectedISO);
-      const j = toJalali(gy, gm, gd);
-      state.jYear = j.jy; state.jMonth = j.jm;
-      state.gYear = gy; state.gMonth = gm;
-      applyLocale();
-      renderFilters();
-      loadMonth();
-      if (state.view === 'agenda') renderAgenda();
-    }
-
-    document.getElementById('btnPaper').onclick = () => setStyle('paper');
-    document.getElementById('btnGothic').onclick = () => setStyle('gothic');
-    document.getElementById('btnJalali').onclick = () => setMode('jalali');
-    document.getElementById('btnGreg').onclick = () => setMode('gregorian');
     document.getElementById('btnPrev').onclick = () => stepMonth(-1);
     document.getElementById('btnNext').onclick = () => stepMonth(1);
     document.getElementById('miniPrev').onclick = () => stepMonth(-1);
     document.getElementById('miniNext').onclick = () => stepMonth(1);
-    document.getElementById('btnToday').onclick = goToday;
+
+    document.getElementById('btnToday').onclick = () => {
+      performPageFlip(1);
+      state.selectedISO = todayISO;
+      state.jYear = todayJ.jy; state.jMonth = todayJ.jm;
+      state.gYear = now.getFullYear(); state.gMonth = now.getMonth() + 1;
+      loadMonth();
+    };
+
+    document.getElementById('btnStyleIcon').onclick = () => {
+      state.style = state.style === 'paper' ? 'gothic' : 'paper';
+      localStorage.setItem('cc_style', state.style);
+      applyStyle();
+    };
+
+    document.getElementById('btnCalMode').onclick = () => {
+      state.mode = state.mode === 'jalali' ? 'gregorian' : 'jalali';
+      localStorage.setItem('cc_mode', state.mode);
+      const p = parseISO(state.selectedISO);
+      const j = toJalali(p.gy, p.gm, p.gd);
+      state.jYear = j.jy; state.jMonth = j.jm;
+      state.gYear = p.gy; state.gMonth = p.gm;
+      applyLocale();
+      renderFilters();
+      loadMonth();
+    };
 
     document.getElementById('tabCal').onclick = () => {
       state.view = 'cal';
       document.getElementById('tabCal').classList.add('active');
       document.getElementById('tabAgenda').classList.remove('active');
       document.getElementById('viewCal').classList.remove('hidden');
-      document.getElementById('viewAgenda').classList.add('hidden');
-      renderCalendar();
-      renderDayEvents();
+      renderEntries();
     };
 
     document.getElementById('tabAgenda').onclick = () => {
       state.view = 'agenda';
       document.getElementById('tabAgenda').classList.add('active');
       document.getElementById('tabCal').classList.remove('active');
-      document.getElementById('viewAgenda').classList.remove('hidden');
       document.getElementById('viewCal').classList.add('hidden');
       loadUpcoming();
     };
 
     document.getElementById('searchInput').oninput = (e) => {
       state.search = e.target.value;
-      renderAgenda();
+      renderEntries();
     };
 
-    // Swipe page-turn gesture on notebook card
+    // Swipe horizontally on calendar to turn page
     let touchX = null;
-    const cardEl = document.getElementById('notebookCard');
-    cardEl.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
-    cardEl.addEventListener('touchend', e => {
+    const vp = document.getElementById('flipViewport');
+    vp.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+    vp.addEventListener('touchend', e => {
       if (touchX === null) return;
       const dx = e.changedTouches[0].clientX - touchX;
       touchX = null;
-      if (Math.abs(dx) > 50) {
+      if (Math.abs(dx) > 45) {
         const isJ = state.mode === 'jalali';
         stepMonth(dx > 0 ? (isJ ? 1 : -1) : (isJ ? -1 : 1));
       }
@@ -1711,7 +1426,6 @@
     const modal = document.getElementById('eventModal');
     document.getElementById('fabAdd').onclick = () => {
       document.getElementById('fDate').value = state.selectedISO;
-      document.getElementById('modalTitle').textContent = state.mode === 'jalali' ? 'افزودن رویداد جدید' : 'Add New Event';
       modal.classList.add('open');
     };
     document.getElementById('btnCancelModal').onclick = () => modal.classList.remove('open');
@@ -1734,7 +1448,7 @@
           headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': tg.initData },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error('Save failed');
+        if (!res.ok) throw new Error();
         state.cache.clear();
         state.selectedISO = payload.event_date;
         const p = parseISO(payload.event_date);
@@ -1743,17 +1457,16 @@
         state.jYear = j.jy; state.jMonth = j.jm;
         document.getElementById('eventForm').reset();
         modal.classList.remove('open');
-        toast(state.mode === 'jalali' ? 'رویداد ثبت شد ✅' : 'Event created ✅');
+        toast(state.mode === 'jalali' ? 'ثبت شد' : 'Saved');
         await loadMonth(true);
         if (state.view === 'agenda') await loadUpcoming(true);
       } catch (_) {
-        toast(state.mode === 'jalali' ? 'خطا در ثبت رویداد' : 'Failed to save event');
+        toast(state.mode === 'jalali' ? 'خطا در ثبت' : 'Save failed');
       } finally {
         saveBtn.disabled = false;
       }
     };
 
-    // INIT
     applyStyle();
     applyLocale();
     renderFilters();
